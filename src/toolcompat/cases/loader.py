@@ -15,7 +15,7 @@ _SPEC_FIELD = {
     "loop": "loop",
     "error_feedback": "error",
 }
-_MINIMUM_CASES = 30
+_MINIMUM_CASES = 45
 
 
 def load_cases() -> list[Case]:
@@ -48,6 +48,8 @@ def _validate(cases: list[Case]) -> None:
         seen.add(case.id)
         if not case.description.strip():
             raise RuntimeError(f"{case.id} is missing a description")
+        if not case.spec.strip():
+            raise RuntimeError(f"{case.id} is missing a spec citation")
         field_name = _SPEC_FIELD[case.category]
         if getattr(case, field_name) is None:
             raise RuntimeError(f"{case.id} is category {case.category} but has no {field_name}")

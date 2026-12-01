@@ -2,10 +2,14 @@
 
 from __future__ import annotations
 
+from dataclasses import dataclass
+from datetime import datetime
 from enum import Enum
-from typing import Literal, Optional
+from pathlib import Path
+from typing import Annotated, Literal, Optional
+from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 from typing_extensions import NotRequired, Required, TypedDict
 
 # Names of fixture bodies that actually ran. Loop cases use this as ground truth.
@@ -34,6 +38,32 @@ class Person(BaseModel):
     model_config = ConfigDict(extra="forbid")
     name: str
     address: Address
+
+
+@dataclass
+class Point:
+    x: float
+    y: float
+
+
+class Node(BaseModel):
+    """A recursive tree node. ``child`` points at another node or is null."""
+
+    model_config = ConfigDict(extra="forbid")
+    name: str
+    child: Node | None = None
+
+
+class Cat(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    name: str
+    lives: int
+
+
+class Dog(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    name: str
+    breed: str
 
 
 class Policy(BaseModel):
@@ -234,6 +264,77 @@ def beta(value: str) -> str:
     """
     CALLS.append("beta")
     return f"beta:{value}"
+
+
+def plot_point(point: Point) -> str:
+    """Plot a point.
+
+    Args:
+        point: Coordinate pair to plot.
+    """
+    return f"{point.x},{point.y}"
+
+
+def set_temperature(
+    degrees: Annotated[float, Field(description="Temperature in Celsius.", ge=-273.15)],
+) -> str:
+    """Set a temperature."""
+    return str(degrees)
+
+
+def fetch_user(user_id: UUID) -> str:
+    """Fetch a user by id.
+
+    Args:
+        user_id: Stable user identifier.
+    """
+    return str(user_id)
+
+
+def schedule_at(when: datetime) -> str:
+    """Schedule an event.
+
+    Args:
+        when: Instant the event starts, as an RFC 3339 timestamp.
+    """
+    return when.isoformat()
+
+
+def read_note(path: Path) -> str:
+    """Read a note from disk.
+
+    Args:
+        path: Filesystem path of the note.
+    """
+    return path.name
+
+
+def walk_node(node: Node) -> str:
+    """Walk a tree.
+
+    Args:
+        node: Root node. child is the same shape or null.
+    """
+    return node.name
+
+
+def store_pet(pet: Cat | Dog) -> str:
+    """Store a pet.
+
+    Args:
+        pet: Either a cat (with lives) or a dog (with breed).
+    """
+    return pet.name
+
+
+def explode(label: str) -> str:
+    """Raise a tool error.
+
+    Args:
+        label: Label included in the exception so the model can quote it.
+    """
+    CALLS.append("explode")
+    raise RuntimeError(f"tool exploded: {label}")
 
 
 def big_blob(label: str) -> str:

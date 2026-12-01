@@ -34,6 +34,13 @@ _ACTIONABLE = (
     "not in",
     "unexpected",
     "unknown",
+    "malformed",
+    "json",
+    "parse",
+    "decode",
+    "exception",
+    "raised",
+    "error",
 )
 
 
@@ -165,6 +172,13 @@ def _check_prop(schema: Any, expect: Prop, path: str, is_required: bool) -> list
         text = description_text(schema)
         if expect.description_contains not in text:
             errors.append(f"{path}: description {text!r} does not contain {expect.description_contains!r}")
+    if expect.format is not None and expect.format not in _formats(schema):
+        observed_formats = sorted(_formats(schema)) or ["missing"]
+        errors.append(f"{path}: format {observed_formats} does not include {expect.format}")
+    if expect.minimum is not None and not _minimum_matches(schema, expect.minimum):
+        errors.append(f"{path}: minimum {schema.get('minimum')!r}, expected {expect.minimum}")
+    if expect.any_of:
+        errors.extend(_check_any_of(schema, expect.any_of, path))
     if expect.additional_properties_type:
         errors.extend(_check_additional_properties_type(schema, expect.additional_properties_type, path))
     if expect.items is not None:
@@ -229,9 +243,59 @@ def _validate_instance(validator: Draft202012Validator, instance: dict[str, Any]
     return [f"{label} was rejected: {problems[0]}"]
 
 
+def _formats(schema: Any) -> set[str]:
+    found: set[str] = set()
+    if not isinstance(schema, dict):
+        return found
+    if isinstance(schema.get("format"), str):
+        found.add(schema["format"])
+    for key in ("anyOf", "oneOf", "allOf"):
+        for branch in schema.get(key) or []:
+            found |= _formats(branch)
+    return found
+
+
+def _minimum_matches(schema: dict[str, Any], expected: float) -> bool:
+    observed = schema.get("minimum", schema.get("exclusiveMinimum"))
+    if isinstance(observed, bool) or not isinstance(observed, (int, float)):
+        return False
+    return abs(float(observed) - float(expected)) < 1e-9
+
+
+def _check_any_of(schema: dict[str, Any], expected: tuple[Prop, ...], path: str) -> list[str]:
+    branches: list[dict[str, Any]] = []
+    for key in ("anyOf", "oneOf"):
+        for branch in schema.get(key) or []:
+            if isinstance(branch, dict):
+                branches.append(branch)
+    if not branches:
+        return [f"{path}: expected {len(expected)} union branches, found none"]
+    unused = list(branches)
+    errors: list[str] = []
+    for index, branch_expect in enumerate(expected):
+        match_at = None
+        for position, branch in enumerate(unused):
+            if not _check_prop(branch, branch_expect, f"{path}.anyOf[{index}]", False):
+                match_at = position
+                break
+        if match_at is None:
+            errors.append(f"{path}: no union branch matched alternative {index}")
+        else:
+            unused.pop(match_at)
+    for branch in unused:
+        if json_types(branch) == {"null"}:
+            continue
+        errors.append(f"{path}: unexpected union branch")
+    return errors
+
+
 def _sample(prop: Prop) -> Any:
+    if prop.any_of:
+        return _sample(prop.any_of[0])
     if prop.enum:
         return prop.enum[0]
+    if prop.nullable and prop.type is None and not prop.properties and prop.items is None:
+        return None
     kind = prop.type or (prop.any_of_types[0] if prop.any_of_types else None)
     if kind == "integer":
         return 1

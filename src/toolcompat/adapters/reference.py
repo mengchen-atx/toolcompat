@@ -86,50 +86,55 @@ class ReferenceAdapter(FrameworkAdapter):
             "inputSchema": function["parameters"],
         }
 
-    def probe_error(
+    def _argument_error(
         self,
         fn: Any,
         arguments: dict[str, Any] | None,
         raw_arguments: str | None,
-    ) -> ErrorObservation:
+    ) -> str | None:
         if raw_arguments is not None:
             try:
                 json.loads(raw_arguments)
             except json.JSONDecodeError as exc:
-                return ErrorObservation(
-                    message=(f"Tool '{fn.__name__}' received malformed JSON arguments: {exc.msg}."),
-                    returned_to_model=True,
-                )
+                return f"Tool '{fn.__name__}' received invalid JSON arguments: {exc.msg}."
         payload = dict(arguments or {})
         parameters = self.to_openai_schema(fn, strict=False)["function"]["parameters"]
         properties = parameters.get("properties") or {}
         missing = [name for name in parameters.get("required") or [] if name not in payload]
         if missing:
             arg = missing[0]
-            return ErrorObservation(
-                message=(
-                    f"Tool '{fn.__name__}' is missing required argument '{arg}'. "
-                    f"Expected {arg} to be provided."
-                ),
-                returned_to_model=True,
+            return (
+                f"Tool '{fn.__name__}' is missing required argument '{arg}'. Expected {arg} to be provided."
             )
         if parameters.get("additionalProperties") is False:
             extra = [name for name in payload if name not in properties]
             if extra:
-                arg = extra[0]
-                return ErrorObservation(
-                    message=f"Tool '{fn.__name__}' rejected unexpected argument '{arg}'.",
-                    returned_to_model=True,
-                )
+                return f"Tool '{fn.__name__}' rejected unexpected argument '{extra[0]}'."
         for error in Draft202012Validator(parameters).iter_errors(payload):
             path = list(error.path)
             arg = str(path[0]) if path else fn.__name__
+            return (
+                f"Tool '{fn.__name__}' argument '{arg}' is invalid: {error.message}. "
+                f"Expected {arg} to match its schema."
+            )
+        return None
+
+    def probe_error(
+        self,
+        fn: Any,
+        arguments: dict[str, Any] | None,
+        raw_arguments: str | None,
+    ) -> ErrorObservation:
+        problem = self._argument_error(fn, arguments, raw_arguments)
+        if problem is not None:
+            return ErrorObservation(message=problem, returned_to_model=True)
+        try:
+            fn(**dict(arguments or {}))
+        except Exception as exc:
             return ErrorObservation(
-                message=(
-                    f"Tool '{fn.__name__}' argument '{arg}' is invalid: {error.message}. "
-                    f"Expected {arg} to match its schema."
-                ),
+                message=f"Tool '{fn.__name__}' raised {type(exc).__name__}: {exc}",
                 returned_to_model=True,
+                exception_type=type(exc).__name__,
             )
         return ErrorObservation(message="", returned_to_model=True)
 
@@ -141,15 +146,15 @@ class ReferenceAdapter(FrameworkAdapter):
                 available = ", ".join(sorted(by_name))
                 messages.append(f"Unknown tool '{call.name}'. Available tools: {available}.")
                 continue
-            if call.raw_arguments is not None:
-                observation = self.probe_error(by_name[call.name], None, call.raw_arguments)
-                messages.append(observation.message)
+            problem = self._argument_error(by_name[call.name], call.arguments, call.raw_arguments)
+            if problem is not None:
+                messages.append(problem)
                 continue
-            observation = self.probe_error(by_name[call.name], dict(call.arguments or {}), None)
-            if observation.message:
-                messages.append(observation.message)
+            try:
+                result = by_name[call.name](**dict(call.arguments or {}))
+            except Exception as exc:
+                messages.append(f"Tool '{call.name}' raised {type(exc).__name__}: {exc}")
                 continue
-            result = by_name[call.name](**dict(call.arguments or {}))
             messages.append(str(result))
         return LoopObservation(
             completed=True,
@@ -165,7 +170,7 @@ _UNSERIALIZABLE = object()
 
 def _type_hints(fn: Any) -> dict[str, Any]:
     try:
-        return dict(get_type_hints(fn))
+        return dict(get_type_hints(fn, include_extras=True))
     except Exception as exc:
         raise TypeError(f"could not resolve annotations for {fn.__name__}: {exc}") from exc
 

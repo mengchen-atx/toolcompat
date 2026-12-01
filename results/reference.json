@@ -1,21 +1,22 @@
 {
-  "toolcompat_version": "0.1.0",
+  "toolcompat_version": "0.2.0",
   "framework": "reference",
-  "framework_version": "0.1.0",
+  "framework_version": "0.2.0",
   "python": "3.12.3",
-  "generated_at": "2026-12-01T14:52:19.242213+00:00",
+  "generated_at": "2026-12-01T15:12:44.233997+00:00",
   "summary": {
-    "pass": 33,
+    "pass": 45,
     "fail": 0,
     "n/a": 0,
     "skipped": 0,
-    "total": 33
+    "total": 45
   },
   "cases": [
     {
       "id": "anthropic_flat",
       "category": "schema_validity",
       "description": "The framework emits an Anthropic tool whose input_schema is a JSON object schema.",
+      "spec": "Anthropic Messages API tool: name matches ^[a-zA-Z0-9_-]{1,128}$, input_schema.type is the string 'object', and the schema is Draft 2020-12. n/a only when the framework has no Anthropic tool converter.",
       "status": "pass",
       "observed": {
         "name": "get_weather",
@@ -52,6 +53,7 @@
       "id": "anthropic_nested",
       "category": "schema_validity",
       "description": "An Anthropic input_schema for a nested model is a valid JSON Schema object.",
+      "spec": "Anthropic input_schema for a nested model stays type object. Property names match ^[a-zA-Z0-9_.-]{1,64}$. A top-level anyOf or oneOf is rejected by the API.",
       "status": "pass",
       "observed": {
         "name": "save_person",
@@ -115,6 +117,7 @@
       "id": "err_bad_enum",
       "category": "error_feedback",
       "description": "A value outside a Literal yields a model-visible error that names the tool and the argument.",
+      "spec": "A value outside a JSON Schema enum is a model-visible error naming the tool and the argument.",
       "status": "pass",
       "observed": {
         "message": "Tool 'paint' argument 'color' is invalid: 'purple' is not one of ['red', 'blue', 'green']. Expected color to match its schema.",
@@ -137,6 +140,7 @@
       "id": "err_invented_arg",
       "category": "error_feedback",
       "description": "An invented argument yields a model-visible error that names the tool and that argument.",
+      "spec": "additionalProperties false, or the equivalent tool check, rejects an unknown argument in text the model can read. Dropping the argument and running the function does not pass.",
       "status": "pass",
       "observed": {
         "message": "Tool 'get_weather' rejected unexpected argument 'planet'.",
@@ -158,9 +162,31 @@
       "error": null
     },
     {
+      "id": "err_malformed_json",
+      "category": "error_feedback",
+      "description": "Malformed JSON arguments yield a model-visible error naming the tool and the bad JSON.",
+      "spec": "Arguments that are not JSON are an invalid tool call. The model-visible text names the tool and says the payload is JSON that could not be parsed.",
+      "status": "pass",
+      "observed": {
+        "message": "Tool 'get_weather' received invalid JSON arguments: Expecting property name enclosed in double quotes.",
+        "returned_to_model": true,
+        "exception_type": null,
+        "function_calls": []
+      },
+      "expected": {
+        "must_mention": [
+          "get_weather",
+          "json"
+        ],
+        "raw_arguments": "{not json"
+      },
+      "error": null
+    },
+    {
       "id": "err_missing_required",
       "category": "error_feedback",
       "description": "Omitting a required argument yields a model-visible error that names the tool and the argument.",
+      "spec": "The text the model would see names the tool and the missing argument and says what to fix. An exception that never becomes a tool result does not pass.",
       "status": "pass",
       "observed": {
         "message": "Tool 'get_weather' is missing required argument 'location'. Expected location to be provided.",
@@ -177,9 +203,35 @@
       "error": null
     },
     {
+      "id": "err_tool_exception",
+      "category": "error_feedback",
+      "description": "A tool that raises yields a model-visible error naming the tool and the exception.",
+      "spec": "A RuntimeError from the tool body is returned to the model with the tool name and message. An uncaught exception is a failure.",
+      "status": "pass",
+      "observed": {
+        "message": "Tool 'explode' raised RuntimeError: tool exploded: boom",
+        "returned_to_model": true,
+        "exception_type": "RuntimeError",
+        "function_calls": [
+          "explode"
+        ]
+      },
+      "expected": {
+        "must_mention": [
+          "explode",
+          "exploded"
+        ],
+        "arguments": {
+          "label": "boom"
+        }
+      },
+      "error": null
+    },
+    {
       "id": "err_wrong_type",
       "category": "error_feedback",
       "description": "A string passed for an int argument yields a model-visible error that names the tool and the argument.",
+      "spec": "A wrong JSON type is a model-visible error naming the tool and the argument. Raising ValidationError out of the tool call does not pass.",
       "status": "pass",
       "observed": {
         "message": "Tool 'set_limit' argument 'limit' is invalid: 'many' is not of type 'integer'. Expected limit to match its schema.",
@@ -202,6 +254,7 @@
       "id": "jsonschema_nested",
       "category": "schema_validity",
       "description": "The non-strict parameters object is a Draft 2020-12 JSON Schema.",
+      "spec": "The parameters object must be a valid JSON Schema Draft 2020-12 document.",
       "status": "pass",
       "observed": {
         "type": "function",
@@ -268,6 +321,7 @@
       "id": "loop_invented_arg",
       "category": "loop",
       "description": "An argument the function does not accept is rejected in model-visible text and the function does not run.",
+      "spec": "An argument absent from the tool schema is rejected in text the next model turn can read. The function body must not run.",
       "status": "pass",
       "observed": {
         "channel": "reference tool loop",
@@ -314,6 +368,7 @@
       "id": "loop_malformed_json",
       "category": "loop",
       "description": "Malformed JSON arguments produce a model-visible JSON parse error and the function does not run.",
+      "spec": "Tool-call arguments that are not JSON must surface a parse error to the model. The function body must not run. Repairing the text and then crashing the loop is a failure.",
       "status": "pass",
       "observed": {
         "channel": "reference tool loop",
@@ -322,8 +377,8 @@
         "function_calls": [],
         "messages": [
           {
-            "length": 104,
-            "prefix": "Tool 'get_weather' received malformed JSON arguments: Expecting property name enclosed in double quotes."
+            "length": 102,
+            "prefix": "Tool 'get_weather' received invalid JSON arguments: Expecting property name enclosed in double quotes."
           }
         ],
         "error": null
@@ -349,9 +404,53 @@
       "error": null
     },
     {
+      "id": "loop_missing_arg",
+      "category": "loop",
+      "description": "A scripted call that omits a required argument is returned to the model and the function does not run.",
+      "spec": "JSON Schema required: omitting a required property fails validation. The model-visible text names the missing argument. The function body does not run.",
+      "status": "pass",
+      "observed": {
+        "channel": "reference tool loop",
+        "completed": true,
+        "returned_to_model": true,
+        "function_calls": [],
+        "messages": [
+          {
+            "length": 93,
+            "prefix": "Tool 'get_weather' is missing required argument 'location'. Expected location to be provided."
+          }
+        ],
+        "error": null
+      },
+      "expected": {
+        "calls": [
+          {
+            "name": "get_weather",
+            "arguments": {
+              "unit": "C"
+            },
+            "call_id": "call_missing"
+          }
+        ],
+        "must_mention": [
+          "location"
+        ],
+        "must_match_any": [
+          "missing",
+          "required",
+          "field required"
+        ],
+        "must_not_execute": [
+          "get_weather"
+        ]
+      },
+      "error": null
+    },
+    {
       "id": "loop_overlong_result",
       "category": "loop",
-      "description": "A very large tool result is handed back to the model without aborting the loop. Length is recorded.",
+      "description": "A very large tool result is handed back to the model in full. Truncating it, or aborting the loop, hides the tool output.",
+      "spec": "The tool result that reaches the next model turn must contain the full function return. Truncation, streaming that drops the body, or a context-window failure is a miss. The fixture returns 80000 characters.",
       "status": "pass",
       "observed": {
         "channel": "reference tool loop",
@@ -381,7 +480,7 @@
         "must_execute": [
           "big_blob"
         ],
-        "min_result_length": 1000
+        "min_result_length": 80000
       },
       "error": null
     },
@@ -389,6 +488,7 @@
       "id": "loop_parallel",
       "category": "loop",
       "description": "One turn that requests two tool calls runs both functions and returns both results.",
+      "spec": "One assistant turn may contain parallel tool calls. Both functions run and both results are visible to the model before the next turn.",
       "status": "pass",
       "observed": {
         "channel": "reference tool loop",
@@ -439,9 +539,57 @@
       "error": null
     },
     {
+      "id": "loop_tool_exception",
+      "category": "loop",
+      "description": "A tool body that raises is caught and the exception text is handed back to the model. The loop does not abort.",
+      "spec": "A tool exception is a tool result, not a crashed turn. The model-visible text includes the exception message so the model can retry or explain it.",
+      "status": "pass",
+      "observed": {
+        "channel": "reference tool loop",
+        "completed": true,
+        "returned_to_model": true,
+        "function_calls": [
+          "explode"
+        ],
+        "messages": [
+          {
+            "length": 55,
+            "prefix": "Tool 'explode' raised RuntimeError: tool exploded: boom"
+          }
+        ],
+        "error": null
+      },
+      "expected": {
+        "calls": [
+          {
+            "name": "explode",
+            "arguments": {
+              "label": "boom"
+            },
+            "call_id": "call_explode"
+          }
+        ],
+        "must_mention": [
+          "exploded",
+          "boom"
+        ],
+        "must_match_any": [
+          "error",
+          "exception",
+          "raised",
+          "runtimeerror"
+        ],
+        "must_execute": [
+          "explode"
+        ]
+      },
+      "error": null
+    },
+    {
       "id": "loop_unknown_tool",
       "category": "loop",
       "description": "An unknown tool name is returned to the model, naming that tool, and no registered tool runs.",
+      "spec": "A scripted model turn that names a tool the agent did not register must come back as a model-visible error that includes that name. The run must not abort, and no tool body runs.",
       "status": "pass",
       "observed": {
         "channel": "reference tool loop",
@@ -476,9 +624,54 @@
       "error": null
     },
     {
+      "id": "loop_wrong_type",
+      "category": "loop",
+      "description": "A scripted call that passes a string for an int argument is returned to the model and the function does not run.",
+      "spec": "JSON Schema type: a string is not an integer. The model-visible text names the argument. The function body does not run.",
+      "status": "pass",
+      "observed": {
+        "channel": "reference tool loop",
+        "completed": true,
+        "returned_to_model": true,
+        "function_calls": [],
+        "messages": [
+          {
+            "length": 114,
+            "prefix": "Tool 'set_limit' argument 'limit' is invalid: 'many' is not of type 'integer'. Expected limit to match its schema."
+          }
+        ],
+        "error": null
+      },
+      "expected": {
+        "calls": [
+          {
+            "name": "set_limit",
+            "arguments": {
+              "limit": "many"
+            },
+            "call_id": "call_type"
+          }
+        ],
+        "must_mention": [
+          "limit"
+        ],
+        "must_match_any": [
+          "type",
+          "integer",
+          "int",
+          "invalid"
+        ],
+        "must_not_execute": [
+          "set_limit"
+        ]
+      },
+      "error": null
+    },
+    {
       "id": "mcp_flat",
       "category": "schema_validity",
       "description": "The framework emits an MCP tool whose inputSchema is a JSON object schema.",
+      "spec": "MCP tools spec (2025-11-25): Tool.inputSchema is required, is not null, and type is the string 'object'. Without $schema the dialect is JSON Schema 2020-12. n/a only when the framework never emits that document.",
       "status": "pass",
       "observed": {
         "name": "get_weather",
@@ -515,6 +708,7 @@
       "id": "mcp_nested",
       "category": "schema_validity",
       "description": "An MCP inputSchema for a nested model is a valid JSON Schema object.",
+      "spec": "MCP 2025-11-25 inputSchema for a nested model is a JSON object schema. required entries must name properties that exist. A type array is not accepted at the root.",
       "status": "pass",
       "observed": {
         "name": "save_person",
@@ -575,9 +769,50 @@
       "error": null
     },
     {
+      "id": "sig_annotated_field",
+      "category": "signature",
+      "description": "Annotated[..., Field(description=..., ge=...)] supplies the property description and minimum when the docstring has no Args entry.",
+      "spec": "Pydantic Field metadata on typing.Annotated is JSON Schema description and minimum. ge=-273.15 is minimum. The description is not optional decoration.",
+      "status": "pass",
+      "observed": {
+        "type": "function",
+        "function": {
+          "name": "set_temperature",
+          "description": "Set a temperature.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "degrees": {
+                "description": "Temperature in Celsius.",
+                "minimum": -273.15,
+                "type": "number"
+              }
+            },
+            "required": [
+              "degrees"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "expected": {
+        "properties": {
+          "degrees": {
+            "type": "number",
+            "required": true,
+            "description_contains": "Temperature in Celsius.",
+            "minimum": -273.15
+          }
+        },
+        "description_contains": "Set a temperature"
+      },
+      "error": null
+    },
+    {
       "id": "sig_bool_float",
       "category": "signature",
       "description": "bool stays boolean (it is not an integer) and float stays number.",
+      "spec": "JSON Schema types: bool is boolean, not integer; float is number.",
       "status": "pass",
       "observed": {
         "type": "function",
@@ -619,9 +854,109 @@
       "error": null
     },
     {
+      "id": "sig_dataclass",
+      "category": "signature",
+      "description": "A dataclass parameter stays an object whose fields keep JSON types and requiredness.",
+      "spec": "PEP 557 dataclasses are structured inputs. A tool schema should expose the fields as object properties, the same way a typed model is exposed, not as a single string.",
+      "status": "pass",
+      "observed": {
+        "type": "function",
+        "function": {
+          "name": "plot_point",
+          "description": "Plot a point.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "point": {
+                "properties": {
+                  "x": {
+                    "title": "X",
+                    "type": "number"
+                  },
+                  "y": {
+                    "title": "Y",
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "x",
+                  "y"
+                ],
+                "title": "Point",
+                "type": "object",
+                "description": "Coordinate pair to plot."
+              }
+            },
+            "required": [
+              "point"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "expected": {
+        "properties": {
+          "point": {
+            "type": "object",
+            "required": true,
+            "properties": {
+              "x": {
+                "type": "number",
+                "required": true
+              },
+              "y": {
+                "type": "number",
+                "required": true
+              }
+            }
+          }
+        }
+      },
+      "error": null
+    },
+    {
+      "id": "sig_datetime",
+      "category": "signature",
+      "description": "datetime is a string with format date-time.",
+      "spec": "JSON Schema format: datetime.datetime is {type: string, format: date-time} (RFC 3339).",
+      "status": "pass",
+      "observed": {
+        "type": "function",
+        "function": {
+          "name": "schedule_at",
+          "description": "Schedule an event.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "when": {
+                "format": "date-time",
+                "type": "string",
+                "description": "Instant the event starts, as an RFC 3339 timestamp."
+              }
+            },
+            "required": [
+              "when"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "expected": {
+        "properties": {
+          "when": {
+            "type": "string",
+            "required": true,
+            "format": "date-time"
+          }
+        }
+      },
+      "error": null
+    },
+    {
       "id": "sig_defaults",
       "category": "signature",
       "description": "Keyword-only parameters with defaults stay optional and keep their JSON type.",
+      "spec": "JSON Schema: a parameter with a default is not listed in required and keeps its JSON type. OpenAI Chat Completions tools use that object as function.parameters.",
       "status": "pass",
       "observed": {
         "type": "function",
@@ -667,6 +1002,7 @@
       "id": "sig_docstring_args",
       "category": "signature",
       "description": "Google-style Args text is copied onto the matching property descriptions.",
+      "spec": "Tool schemas should carry the Google-style Args text on each property's description so the model sees what the parameter means, not only its type.",
       "status": "pass",
       "observed": {
         "type": "function",
@@ -714,6 +1050,7 @@
       "id": "sig_enum",
       "category": "signature",
       "description": "A str Enum parameter becomes an enum of member values, not member names.",
+      "spec": "JSON Schema enum uses Enum member values (low, medium, high), not member names.",
       "status": "pass",
       "observed": {
         "type": "function",
@@ -760,6 +1097,7 @@
       "id": "sig_kwargs",
       "category": "signature",
       "description": "**kwargs is declared via additionalProperties, or conversion fails naming it.",
+      "spec": "JSON Schema additionalProperties carries the **kwargs value schema. Nesting the catch-all under a property, or dropping it, fails the case.",
       "status": "pass",
       "observed": {
         "type": "function",
@@ -805,6 +1143,7 @@
       "id": "sig_list_dict",
       "category": "signature",
       "description": "list[dict] is an array of objects; list[dict[str, int]] constrains the values.",
+      "spec": "JSON Schema arrays: list[dict] is an array of objects; list[dict[str, int]] sets items.additionalProperties to integer.",
       "status": "pass",
       "observed": {
         "type": "function",
@@ -866,6 +1205,7 @@
       "id": "sig_list_model",
       "category": "signature",
       "description": "list[Model] is an array whose items expose the model properties.",
+      "spec": "JSON Schema: list[Model] is an array whose items are the model object, including nested objects.",
       "status": "pass",
       "observed": {
         "type": "function",
@@ -966,6 +1306,7 @@
       "id": "sig_literal",
       "category": "signature",
       "description": "Literal string parameters become a string enum of those values.",
+      "spec": "JSON Schema enum: typing.Literal['red', 'blue', 'green'] is a string enum of those values.",
       "status": "pass",
       "observed": {
         "type": "function",
@@ -1012,6 +1353,7 @@
       "id": "sig_model_field_named_required",
       "category": "signature",
       "description": "A Pydantic field literally named required stays a property; it does not replace the keyword.",
+      "spec": "A nested object field named required must not overwrite the parent required keyword. It remains properties.required with type string.",
       "status": "pass",
       "observed": {
         "type": "function",
@@ -1073,6 +1415,7 @@
       "id": "sig_nested_model",
       "category": "signature",
       "description": "Nested Pydantic models stay nested objects after local $ref resolution.",
+      "spec": "JSON Schema $ref / $defs: a nested model stays an object with its own properties after local references are inlined. The shape must not collapse to a string.",
       "status": "pass",
       "observed": {
         "type": "function",
@@ -1164,6 +1507,7 @@
       "id": "sig_optional_none",
       "category": "signature",
       "description": "str | None without a default is required and nullable; Optional[str] = None is not required.",
+      "spec": "JSON Schema nullable unions: T | None is required when it has no default (type includes null) and optional when the default is None.",
       "status": "pass",
       "observed": {
         "type": "function",
@@ -1234,6 +1578,7 @@
       "id": "sig_param_named_required",
       "category": "signature",
       "description": "A parameter literally named required is a string property and is listed in required.",
+      "spec": "The JSON Schema keyword required is an array of property names. A parameter whose name is required is still a property, and it is listed in that array.",
       "status": "pass",
       "observed": {
         "type": "function",
@@ -1275,9 +1620,122 @@
       "error": null
     },
     {
+      "id": "sig_path",
+      "category": "signature",
+      "description": "pathlib.Path is a string with format path.",
+      "spec": "Pydantic's JSON Schema for pathlib.Path is {type: string, format: path}. Dropping the format lets a model pass a non-path.",
+      "status": "pass",
+      "observed": {
+        "type": "function",
+        "function": {
+          "name": "read_note",
+          "description": "Read a note from disk.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "format": "path",
+                "type": "string",
+                "description": "Filesystem path of the note."
+              }
+            },
+            "required": [
+              "path"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "expected": {
+        "properties": {
+          "path": {
+            "type": "string",
+            "required": true,
+            "format": "path"
+          }
+        }
+      },
+      "error": null
+    },
+    {
+      "id": "sig_recursive",
+      "category": "signature",
+      "description": "A recursive model keeps its fields after one $ref expansion. The child is optional and nullable.",
+      "spec": "JSON Schema $ref may be cyclic. The object still exposes its own properties, and a field typed Model | None = None is optional and nullable rather than required.",
+      "status": "pass",
+      "observed": {
+        "type": "function",
+        "function": {
+          "name": "walk_node",
+          "description": "Walk a tree.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "node": {
+                "$ref": "#/$defs/Node",
+                "description": "Root node. child is the same shape or null."
+              }
+            },
+            "required": [
+              "node"
+            ],
+            "additionalProperties": false,
+            "$defs": {
+              "Node": {
+                "additionalProperties": false,
+                "description": "A recursive tree node. ``child`` points at another node or is null.",
+                "properties": {
+                  "name": {
+                    "title": "Name",
+                    "type": "string"
+                  },
+                  "child": {
+                    "anyOf": [
+                      {
+                        "$ref": "#/$defs/Node"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null
+                  }
+                },
+                "required": [
+                  "name"
+                ],
+                "title": "Node",
+                "type": "object"
+              }
+            }
+          }
+        }
+      },
+      "expected": {
+        "properties": {
+          "node": {
+            "type": "object",
+            "required": true,
+            "properties": {
+              "name": {
+                "type": "string",
+                "required": true
+              },
+              "child": {
+                "required": false,
+                "nullable": true
+              }
+            }
+          }
+        }
+      },
+      "error": null
+    },
+    {
       "id": "sig_typeddict",
       "category": "signature",
       "description": "TypedDict Required keys are required; total=False and NotRequired keys are not.",
+      "spec": "PEP 655: Required[T] is in required. total=False and NotRequired[T] stay optional.",
       "status": "pass",
       "observed": {
         "type": "function",
@@ -1345,6 +1803,7 @@
       "id": "sig_union",
       "category": "signature",
       "description": "int | str is a non-null union of integer and string.",
+      "spec": "JSON Schema anyOf/oneOf or a type array: int | str includes integer and string, and not null.",
       "status": "pass",
       "observed": {
         "type": "function",
@@ -1388,9 +1847,159 @@
       "error": null
     },
     {
+      "id": "sig_union_models",
+      "category": "signature",
+      "description": "Cat | Dog is a union of the two object schemas, not one merged object.",
+      "spec": "JSON Schema anyOf or oneOf: a union of models is one branch per model. Merging the fields into one object accepts a value that is neither model.",
+      "status": "pass",
+      "observed": {
+        "type": "function",
+        "function": {
+          "name": "store_pet",
+          "description": "Store a pet.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "pet": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/Cat"
+                  },
+                  {
+                    "$ref": "#/$defs/Dog"
+                  }
+                ],
+                "description": "Either a cat (with lives) or a dog (with breed)."
+              }
+            },
+            "required": [
+              "pet"
+            ],
+            "additionalProperties": false,
+            "$defs": {
+              "Cat": {
+                "additionalProperties": false,
+                "properties": {
+                  "name": {
+                    "title": "Name",
+                    "type": "string"
+                  },
+                  "lives": {
+                    "title": "Lives",
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "name",
+                  "lives"
+                ],
+                "title": "Cat",
+                "type": "object"
+              },
+              "Dog": {
+                "additionalProperties": false,
+                "properties": {
+                  "name": {
+                    "title": "Name",
+                    "type": "string"
+                  },
+                  "breed": {
+                    "title": "Breed",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "name",
+                  "breed"
+                ],
+                "title": "Dog",
+                "type": "object"
+              }
+            }
+          }
+        }
+      },
+      "expected": {
+        "properties": {
+          "pet": {
+            "required": true,
+            "nullable": false,
+            "any_of": [
+              {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "required": true
+                  },
+                  "lives": {
+                    "type": "integer",
+                    "required": true
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "required": true
+                  },
+                  "breed": {
+                    "type": "string",
+                    "required": true
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "error": null
+    },
+    {
+      "id": "sig_uuid",
+      "category": "signature",
+      "description": "uuid.UUID is a string with format uuid, not an unconstrained string and not an object.",
+      "spec": "JSON Schema format: uuid.UUID is {type: string, format: uuid} (RFC 4122).",
+      "status": "pass",
+      "observed": {
+        "type": "function",
+        "function": {
+          "name": "fetch_user",
+          "description": "Fetch a user by id.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "user_id": {
+                "format": "uuid",
+                "type": "string",
+                "description": "Stable user identifier."
+              }
+            },
+            "required": [
+              "user_id"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "expected": {
+        "properties": {
+          "user_id": {
+            "type": "string",
+            "required": true,
+            "format": "uuid"
+          }
+        }
+      },
+      "error": null
+    },
+    {
       "id": "sig_varargs",
       "category": "signature",
       "description": "*args is an array parameter, or conversion fails with an error that names it.",
+      "spec": "A variadic positional parameter is a JSON array of the annotated item type, or conversion fails and the error names the parameter. Silent omission is not a pass.",
       "status": "pass",
       "observed": {
         "type": "function",
@@ -1447,6 +2056,7 @@
       "id": "strict_defaults",
       "category": "schema_validity",
       "description": "Strict mode for a function with defaults has no default keyword and lists every property as required.",
+      "spec": "OpenAI Structured Outputs subset: default is not a supported keyword, and a property with a default is still listed in required.",
       "status": "pass",
       "observed": {
         "type": "function",
@@ -1486,6 +2096,7 @@
       "id": "strict_enum",
       "category": "schema_validity",
       "description": "A string Enum parameter stays inside the strict-mode subset.",
+      "spec": "OpenAI Structured Outputs allows string enums. The schema must still close the root object.",
       "status": "pass",
       "observed": {
         "type": "function",
@@ -1523,6 +2134,7 @@
       "id": "strict_flat",
       "category": "schema_validity",
       "description": "A fully required flat object is valid OpenAI strict mode when strict output is requested.",
+      "spec": "OpenAI Structured Outputs: the root is an object, additionalProperties is false, and every property is listed in required.",
       "status": "pass",
       "observed": {
         "type": "function",
@@ -1563,6 +2175,7 @@
       "id": "strict_nested",
       "category": "schema_validity",
       "description": "Strict mode closes nested objects and lists every nested property in required.",
+      "spec": "OpenAI Structured Outputs: every nested object sets additionalProperties false and lists every nested property in required.",
       "status": "pass",
       "observed": {
         "type": "function",

@@ -25,6 +25,14 @@ class _Task(dspy.Signature):
 
 class DSPyAdapter(FrameworkAdapter):
     name = "dspy"
+    anthropic_unavailable = (
+        "DSPy Tool.as_function_tool emits an OpenAI function tool only. "
+        "DSPy 3.5.0 has no API that emits an Anthropic tool with input_schema."
+    )
+    mcp_unavailable = (
+        "DSPy 3.5.0 does not publish a Python callable as an MCP tools/list Tool. "
+        "Its optional mcp extra only connects to an MCP server as a client."
+    )
 
     def version(self) -> str:
         return importlib.metadata.version("dspy")

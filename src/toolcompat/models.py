@@ -26,6 +26,10 @@ class Prop:
     items: Prop | None = None
     properties: Mapping[str, Prop] | None = None
     additional_properties_type: str | None = None
+    format: str | None = None
+    minimum: float | None = None
+    #: Union branches. Matched order-insensitively against ``anyOf`` / ``oneOf``.
+    any_of: tuple[Prop, ...] | None = None
 
 
 @dataclass(frozen=True)
@@ -88,6 +92,8 @@ class Case:
     validity: Validity | None = None
     loop: LoopSpec | None = None
     error: ErrorSpec | None = None
+    #: Spec rule this case checks, cited so a failure can be filed upstream.
+    spec: str = ""
 
     def expectation(self) -> dict[str, Any]:
         if self.signature is not None:
@@ -129,12 +135,14 @@ class CaseResult:
     observed: Any
     expected: Any
     error: str | None
+    spec: str = ""
 
     def to_dict(self) -> dict[str, Any]:
         return {
             "id": self.id,
             "category": self.category,
             "description": self.description,
+            "spec": self.spec,
             "status": self.status,
             "observed": self.observed,
             "expected": self.expected,
