@@ -1,0 +1,33 @@
+name: Bug report
+description: A harness, case, or adapter bug. Include the case id and the JSON error string.
+title: "bug: "
+labels: []
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: What happened
+      description: Case id, framework, and the error field from the results JSON.
+    validations:
+      required: true
+  - type: input
+    id: framework
+    attributes:
+      label: Framework and version
+      placeholder: dspy 3.5.0
+    validations:
+      required: true
+  - type: textarea
+    id: command
+    attributes:
+      label: Command
+      description: The toolcompat run invocation and Python version.
+      render: shell
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What the contract says should happen
+    validations:
+      required: true
