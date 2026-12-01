@@ -48,6 +48,24 @@ jobs:
           - framework: openai-agents
             extra: openai-agents
             python: "3.12"
+          - framework: langgraph
+            extra: langgraph
+            python: "3.12"
+          - framework: crewai
+            extra: crewai
+            python: "3.12"
+          - framework: smolagents
+            extra: smolagents
+            python: "3.12"
+          - framework: pydantic-ai
+            extra: pydantic-ai
+            python: "3.12"
+          - framework: agentscope
+            extra: agentscope
+            python: "3.12"
+          - framework: fastmcp
+            extra: fastmcp
+            python: "3.12"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

@@ -86,6 +86,28 @@ def render_directory(results_dir: Path) -> str:
         if len(error) > _ERROR_LIMIT:
             error = error[: _ERROR_LIMIT - 1] + "…"
         lines.append(f"| {framework} | `{case['id']}` | {case['category']} | {error} |")
+    lines.extend(["", "### Not applicable", ""])
+    grouped: dict[tuple[str, str], list[str]] = {}
+    for report in reports:
+        for case in report["cases"]:
+            if case.get("status") != "n/a":
+                continue
+            reason = (case.get("error") or "").replace("\n", " ").replace("|", "\\|")
+            grouped.setdefault((report["framework"], reason), []).append(str(case["id"]))
+    if not grouped:
+        lines.append("No n/a cases in these files.")
+        return "\n".join(lines)
+    lines.extend(
+        [
+            "| Framework | Cases | Why the framework has no such path |",
+            "| --- | --- | --- |",
+        ]
+    )
+    for (framework, reason), ids in sorted(grouped.items()):
+        shown = ", ".join(f"`{case_id}`" for case_id in ids)
+        if len(reason) > _ERROR_LIMIT:
+            reason = reason[: _ERROR_LIMIT - 1] + "…"
+        lines.append(f"| {framework} | {shown} | {reason} |")
     return "\n".join(lines)
 
 
