@@ -1,0 +1,29 @@
+name: Case request
+description: Propose a new signature, schema, loop, or error-feedback case.
+title: "case: "
+labels: []
+body:
+  - type: dropdown
+    id: category
+    attributes:
+      label: Category
+      options:
+        - signature
+        - schema_validity
+        - loop
+        - error_feedback
+    validations:
+      required: true
+  - type: textarea
+    id: fixture
+    attributes:
+      label: Fixture
+      description: The Python function or model, and the pass condition. A failure of a current framework is useful; a case the reference oracle cannot pass needs a contract change first.
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: What real bug this would catch
+    validations:
+      required: true

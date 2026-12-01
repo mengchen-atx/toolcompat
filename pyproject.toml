@@ -1,0 +1,63 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "toolcompat"
+version = "0.1.0"
+description = "Deterministic benchmark for agent-framework tool schemas and tool-loop reliability."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.10"
+authors = [{ name = "Meng Chen" }]
+keywords = ["agents", "tools", "benchmark", "json-schema", "function-calling"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Typing :: Typed",
+]
+dependencies = [
+    "jsonschema==4.26.0",
+    "pydantic==2.14.4",
+    "typing-extensions==4.16.0",
+]
+
+[project.optional-dependencies]
+dspy = ["dspy==3.5.0"]
+langchain = ["langchain-core==1.8.5"]
+openai-agents = ["openai-agents==0.26.1"]
+dev = ["pytest==9.2.0", "ruff==0.17.6"]
+
+[project.scripts]
+toolcompat = "toolcompat.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/mengchen-atx/toolcompat"
+Repository = "https://github.com/mengchen-atx/toolcompat"
+Issues = "https://github.com/mengchen-atx/toolcompat/issues"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/toolcompat"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = ["-q"]
+
+[tool.ruff]
+target-version = "py310"
+line-length = 110
+src = ["src", "tests", "scripts"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "RUF"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["toolcompat"]
+
+[tool.ruff.format]
+quote-style = "double"
+docstring-code-format = false

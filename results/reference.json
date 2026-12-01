@@ -1,0 +1,1630 @@
+{
+  "toolcompat_version": "0.1.0",
+  "framework": "reference",
+  "framework_version": "0.1.0",
+  "python": "3.12.3",
+  "generated_at": "2026-12-01T14:52:19.242213+00:00",
+  "summary": {
+    "pass": 33,
+    "fail": 0,
+    "n/a": 0,
+    "skipped": 0,
+    "total": 33
+  },
+  "cases": [
+    {
+      "id": "anthropic_flat",
+      "category": "schema_validity",
+      "description": "The framework emits an Anthropic tool whose input_schema is a JSON object schema.",
+      "status": "pass",
+      "observed": {
+        "name": "get_weather",
+        "description": "Fetch the weather.",
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "location": {
+              "type": "string",
+              "description": "City name."
+            },
+            "unit": {
+              "enum": [
+                "C",
+                "F"
+              ],
+              "type": "string",
+              "description": "Temperature unit."
+            }
+          },
+          "required": [
+            "location",
+            "unit"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "expected": {
+        "target": "anthropic"
+      },
+      "error": null
+    },
+    {
+      "id": "anthropic_nested",
+      "category": "schema_validity",
+      "description": "An Anthropic input_schema for a nested model is a valid JSON Schema object.",
+      "status": "pass",
+      "observed": {
+        "name": "save_person",
+        "description": "Save a person record.",
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "person": {
+              "additionalProperties": false,
+              "properties": {
+                "name": {
+                  "title": "Name",
+                  "type": "string"
+                },
+                "address": {
+                  "$ref": "#/$defs/Address"
+                }
+              },
+              "required": [
+                "name",
+                "address"
+              ],
+              "title": "Person",
+              "type": "object",
+              "description": "Person to store, including a nested address."
+            }
+          },
+          "required": [
+            "person"
+          ],
+          "additionalProperties": false,
+          "$defs": {
+            "Address": {
+              "additionalProperties": false,
+              "properties": {
+                "city": {
+                  "title": "City",
+                  "type": "string"
+                },
+                "postal_code": {
+                  "title": "Postal Code",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "city",
+                "postal_code"
+              ],
+              "title": "Address",
+              "type": "object"
+            }
+          }
+        }
+      },
+      "expected": {
+        "target": "anthropic"
+      },
+      "error": null
+    },
+    {
+      "id": "err_bad_enum",
+      "category": "error_feedback",
+      "description": "A value outside a Literal yields a model-visible error that names the tool and the argument.",
+      "status": "pass",
+      "observed": {
+        "message": "Tool 'paint' argument 'color' is invalid: 'purple' is not one of ['red', 'blue', 'green']. Expected color to match its schema.",
+        "returned_to_model": true,
+        "exception_type": null,
+        "function_calls": []
+      },
+      "expected": {
+        "must_mention": [
+          "paint",
+          "color"
+        ],
+        "arguments": {
+          "color": "purple"
+        }
+      },
+      "error": null
+    },
+    {
+      "id": "err_invented_arg",
+      "category": "error_feedback",
+      "description": "An invented argument yields a model-visible error that names the tool and that argument.",
+      "status": "pass",
+      "observed": {
+        "message": "Tool 'get_weather' rejected unexpected argument 'planet'.",
+        "returned_to_model": true,
+        "exception_type": null,
+        "function_calls": []
+      },
+      "expected": {
+        "must_mention": [
+          "get_weather",
+          "planet"
+        ],
+        "arguments": {
+          "location": "Paris",
+          "unit": "C",
+          "planet": "Earth"
+        }
+      },
+      "error": null
+    },
+    {
+      "id": "err_missing_required",
+      "category": "error_feedback",
+      "description": "Omitting a required argument yields a model-visible error that names the tool and the argument.",
+      "status": "pass",
+      "observed": {
+        "message": "Tool 'get_weather' is missing required argument 'location'. Expected location to be provided.",
+        "returned_to_model": true,
+        "exception_type": null,
+        "function_calls": []
+      },
+      "expected": {
+        "must_mention": [
+          "get_weather",
+          "location"
+        ]
+      },
+      "error": null
+    },
+    {
+      "id": "err_wrong_type",
+      "category": "error_feedback",
+      "description": "A string passed for an int argument yields a model-visible error that names the tool and the argument.",
+      "status": "pass",
+      "observed": {
+        "message": "Tool 'set_limit' argument 'limit' is invalid: 'many' is not of type 'integer'. Expected limit to match its schema.",
+        "returned_to_model": true,
+        "exception_type": null,
+        "function_calls": []
+      },
+      "expected": {
+        "must_mention": [
+          "set_limit",
+          "limit"
+        ],
+        "arguments": {
+          "limit": "many"
+        }
+      },
+      "error": null
+    },
+    {
+      "id": "jsonschema_nested",
+      "category": "schema_validity",
+      "description": "The non-strict parameters object is a Draft 2020-12 JSON Schema.",
+      "status": "pass",
+      "observed": {
+        "type": "function",
+        "function": {
+          "name": "save_person",
+          "description": "Save a person record.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "person": {
+                "additionalProperties": false,
+                "properties": {
+                  "name": {
+                    "title": "Name",
+                    "type": "string"
+                  },
+                  "address": {
+                    "$ref": "#/$defs/Address"
+                  }
+                },
+                "required": [
+                  "name",
+                  "address"
+                ],
+                "title": "Person",
+                "type": "object",
+                "description": "Person to store, including a nested address."
+              }
+            },
+            "required": [
+              "person"
+            ],
+            "additionalProperties": false,
+            "$defs": {
+              "Address": {
+                "additionalProperties": false,
+                "properties": {
+                  "city": {
+                    "title": "City",
+                    "type": "string"
+                  },
+                  "postal_code": {
+                    "title": "Postal Code",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "city",
+                  "postal_code"
+                ],
+                "title": "Address",
+                "type": "object"
+              }
+            }
+          }
+        }
+      },
+      "expected": {
+        "target": "jsonschema"
+      },
+      "error": null
+    },
+    {
+      "id": "loop_invented_arg",
+      "category": "loop",
+      "description": "An argument the function does not accept is rejected in model-visible text and the function does not run.",
+      "status": "pass",
+      "observed": {
+        "channel": "reference tool loop",
+        "completed": true,
+        "returned_to_model": true,
+        "function_calls": [],
+        "messages": [
+          {
+            "length": 57,
+            "prefix": "Tool 'get_weather' rejected unexpected argument 'planet'."
+          }
+        ],
+        "error": null
+      },
+      "expected": {
+        "calls": [
+          {
+            "name": "get_weather",
+            "arguments": {
+              "location": "Paris",
+              "unit": "C",
+              "planet": "Earth"
+            },
+            "call_id": "call_invented"
+          }
+        ],
+        "must_mention": [
+          "planet"
+        ],
+        "must_match_any": [
+          "invalid",
+          "unexpected",
+          "not in",
+          "extra",
+          "unknown"
+        ],
+        "must_not_execute": [
+          "get_weather"
+        ]
+      },
+      "error": null
+    },
+    {
+      "id": "loop_malformed_json",
+      "category": "loop",
+      "description": "Malformed JSON arguments produce a model-visible JSON parse error and the function does not run.",
+      "status": "pass",
+      "observed": {
+        "channel": "reference tool loop",
+        "completed": true,
+        "returned_to_model": true,
+        "function_calls": [],
+        "messages": [
+          {
+            "length": 104,
+            "prefix": "Tool 'get_weather' received malformed JSON arguments: Expecting property name enclosed in double quotes."
+          }
+        ],
+        "error": null
+      },
+      "expected": {
+        "calls": [
+          {
+            "name": "get_weather",
+            "raw_arguments": "{not json",
+            "call_id": "call_bad_json"
+          }
+        ],
+        "must_match_any": [
+          "json",
+          "parse",
+          "malformed",
+          "decode"
+        ],
+        "must_not_execute": [
+          "get_weather"
+        ]
+      },
+      "error": null
+    },
+    {
+      "id": "loop_overlong_result",
+      "category": "loop",
+      "description": "A very large tool result is handed back to the model without aborting the loop. Length is recorded.",
+      "status": "pass",
+      "observed": {
+        "channel": "reference tool loop",
+        "completed": true,
+        "returned_to_model": true,
+        "function_calls": [
+          "big_blob"
+        ],
+        "messages": [
+          {
+            "length": 80000,
+            "prefix": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+          }
+        ],
+        "error": null
+      },
+      "expected": {
+        "calls": [
+          {
+            "name": "big_blob",
+            "arguments": {
+              "label": "memo"
+            },
+            "call_id": "call_blob"
+          }
+        ],
+        "must_execute": [
+          "big_blob"
+        ],
+        "min_result_length": 1000
+      },
+      "error": null
+    },
+    {
+      "id": "loop_parallel",
+      "category": "loop",
+      "description": "One turn that requests two tool calls runs both functions and returns both results.",
+      "status": "pass",
+      "observed": {
+        "channel": "reference tool loop",
+        "completed": true,
+        "returned_to_model": true,
+        "function_calls": [
+          "alpha",
+          "beta"
+        ],
+        "messages": [
+          {
+            "length": 9,
+            "prefix": "alpha:one"
+          },
+          {
+            "length": 8,
+            "prefix": "beta:two"
+          }
+        ],
+        "error": null
+      },
+      "expected": {
+        "calls": [
+          {
+            "name": "alpha",
+            "arguments": {
+              "value": "one"
+            },
+            "call_id": "call_alpha"
+          },
+          {
+            "name": "beta",
+            "arguments": {
+              "value": "two"
+            },
+            "call_id": "call_beta"
+          }
+        ],
+        "must_mention": [
+          "alpha:",
+          "beta:"
+        ],
+        "must_execute": [
+          "alpha",
+          "beta"
+        ]
+      },
+      "error": null
+    },
+    {
+      "id": "loop_unknown_tool",
+      "category": "loop",
+      "description": "An unknown tool name is returned to the model, naming that tool, and no registered tool runs.",
+      "status": "pass",
+      "observed": {
+        "channel": "reference tool loop",
+        "completed": true,
+        "returned_to_model": true,
+        "function_calls": [],
+        "messages": [
+          {
+            "length": 61,
+            "prefix": "Unknown tool 'not_a_real_tool'. Available tools: get_weather."
+          }
+        ],
+        "error": null
+      },
+      "expected": {
+        "calls": [
+          {
+            "name": "not_a_real_tool",
+            "arguments": {
+              "location": "Paris"
+            },
+            "call_id": "call_unknown"
+          }
+        ],
+        "must_mention": [
+          "not_a_real_tool"
+        ],
+        "must_not_execute": [
+          "get_weather"
+        ]
+      },
+      "error": null
+    },
+    {
+      "id": "mcp_flat",
+      "category": "schema_validity",
+      "description": "The framework emits an MCP tool whose inputSchema is a JSON object schema.",
+      "status": "pass",
+      "observed": {
+        "name": "get_weather",
+        "description": "Fetch the weather.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "location": {
+              "type": "string",
+              "description": "City name."
+            },
+            "unit": {
+              "enum": [
+                "C",
+                "F"
+              ],
+              "type": "string",
+              "description": "Temperature unit."
+            }
+          },
+          "required": [
+            "location",
+            "unit"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "expected": {
+        "target": "mcp"
+      },
+      "error": null
+    },
+    {
+      "id": "mcp_nested",
+      "category": "schema_validity",
+      "description": "An MCP inputSchema for a nested model is a valid JSON Schema object.",
+      "status": "pass",
+      "observed": {
+        "name": "save_person",
+        "description": "Save a person record.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "person": {
+              "additionalProperties": false,
+              "properties": {
+                "name": {
+                  "title": "Name",
+                  "type": "string"
+                },
+                "address": {
+                  "$ref": "#/$defs/Address"
+                }
+              },
+              "required": [
+                "name",
+                "address"
+              ],
+              "title": "Person",
+              "type": "object",
+              "description": "Person to store, including a nested address."
+            }
+          },
+          "required": [
+            "person"
+          ],
+          "additionalProperties": false,
+          "$defs": {
+            "Address": {
+              "additionalProperties": false,
+              "properties": {
+                "city": {
+                  "title": "City",
+                  "type": "string"
+                },
+                "postal_code": {
+                  "title": "Postal Code",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "city",
+                "postal_code"
+              ],
+              "title": "Address",
+              "type": "object"
+            }
+          }
+        }
+      },
+      "expected": {
+        "target": "mcp"
+      },
+      "error": null
+    },
+    {
+      "id": "sig_bool_float",
+      "category": "signature",
+      "description": "bool stays boolean (it is not an integer) and float stays number.",
+      "status": "pass",
+      "observed": {
+        "type": "function",
+        "function": {
+          "name": "configure",
+          "description": "Configure a feature.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "enabled": {
+                "type": "boolean",
+                "description": "Whether the feature is enabled."
+              },
+              "ratio": {
+                "type": "number",
+                "description": "Sampling ratio."
+              }
+            },
+            "required": [
+              "enabled",
+              "ratio"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "expected": {
+        "properties": {
+          "enabled": {
+            "type": "boolean",
+            "required": true
+          },
+          "ratio": {
+            "type": "number",
+            "required": true
+          }
+        }
+      },
+      "error": null
+    },
+    {
+      "id": "sig_defaults",
+      "category": "signature",
+      "description": "Keyword-only parameters with defaults stay optional and keep their JSON type.",
+      "status": "pass",
+      "observed": {
+        "type": "function",
+        "function": {
+          "name": "search_documents",
+          "description": "Search documents.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "query": {
+                "type": "string",
+                "description": "The search query."
+              },
+              "limit": {
+                "type": "integer",
+                "description": "Maximum number of hits to return.",
+                "default": 10
+              }
+            },
+            "required": [
+              "query"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "expected": {
+        "properties": {
+          "query": {
+            "type": "string",
+            "required": true
+          },
+          "limit": {
+            "type": "integer",
+            "required": false
+          }
+        },
+        "description_contains": "Search documents"
+      },
+      "error": null
+    },
+    {
+      "id": "sig_docstring_args",
+      "category": "signature",
+      "description": "Google-style Args text is copied onto the matching property descriptions.",
+      "status": "pass",
+      "observed": {
+        "type": "function",
+        "function": {
+          "name": "calibrate",
+          "description": "Calibrate a sensor.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "sensor": {
+                "type": "string",
+                "description": "Hardware sensor identifier from the lab inventory."
+              },
+              "gain": {
+                "type": "number",
+                "description": "Amplification applied before sampling.",
+                "default": 1.0
+              }
+            },
+            "required": [
+              "sensor"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "expected": {
+        "properties": {
+          "sensor": {
+            "type": "string",
+            "required": true,
+            "description_contains": "Hardware sensor identifier from the lab inventory"
+          },
+          "gain": {
+            "type": "number",
+            "required": false,
+            "description_contains": "Amplification applied before sampling"
+          }
+        },
+        "description_contains": "Calibrate a sensor"
+      },
+      "error": null
+    },
+    {
+      "id": "sig_enum",
+      "category": "signature",
+      "description": "A str Enum parameter becomes an enum of member values, not member names.",
+      "status": "pass",
+      "observed": {
+        "type": "function",
+        "function": {
+          "name": "set_priority",
+          "description": "Set a priority.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "priority": {
+                "enum": [
+                  "low",
+                  "medium",
+                  "high"
+                ],
+                "title": "Priority",
+                "type": "string",
+                "description": "Urgency level."
+              }
+            },
+            "required": [
+              "priority"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "expected": {
+        "properties": {
+          "priority": {
+            "type": "string",
+            "required": true,
+            "enum": [
+              "low",
+              "medium",
+              "high"
+            ]
+          }
+        }
+      },
+      "error": null
+    },
+    {
+      "id": "sig_kwargs",
+      "category": "signature",
+      "description": "**kwargs is declared via additionalProperties, or conversion fails naming it.",
+      "status": "pass",
+      "observed": {
+        "type": "function",
+        "function": {
+          "name": "record_event",
+          "description": "Record an event.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "event": {
+                "type": "string",
+                "description": "Event name."
+              }
+            },
+            "required": [
+              "event"
+            ],
+            "additionalProperties": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "expected": {
+        "properties": {
+          "event": {
+            "type": "string",
+            "required": true
+          }
+        },
+        "additional_properties_type": "string",
+        "accept_rejection_mentioning": [
+          "fields",
+          "**kwargs",
+          "kwargs",
+          "variadic",
+          "var_keyword"
+        ]
+      },
+      "error": null
+    },
+    {
+      "id": "sig_list_dict",
+      "category": "signature",
+      "description": "list[dict] is an array of objects; list[dict[str, int]] constrains the values.",
+      "status": "pass",
+      "observed": {
+        "type": "function",
+        "function": {
+          "name": "store_rows",
+          "description": "Store rows.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "rows": {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array",
+                "description": "Untyped row objects."
+              },
+              "labeled": {
+                "items": {
+                  "additionalProperties": {
+                    "type": "integer"
+                  },
+                  "type": "object"
+                },
+                "type": "array",
+                "description": "Rows whose values are integers."
+              }
+            },
+            "required": [
+              "rows",
+              "labeled"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "expected": {
+        "properties": {
+          "rows": {
+            "type": "array",
+            "required": true,
+            "items": {
+              "type": "object"
+            }
+          },
+          "labeled": {
+            "type": "array",
+            "required": true,
+            "items": {
+              "type": "object",
+              "additional_properties_type": "integer"
+            }
+          }
+        }
+      },
+      "error": null
+    },
+    {
+      "id": "sig_list_model",
+      "category": "signature",
+      "description": "list[Model] is an array whose items expose the model properties.",
+      "status": "pass",
+      "observed": {
+        "type": "function",
+        "function": {
+          "name": "save_people",
+          "description": "Save people.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "people": {
+                "items": {
+                  "$ref": "#/$defs/Person"
+                },
+                "type": "array",
+                "description": "People to store."
+              }
+            },
+            "required": [
+              "people"
+            ],
+            "additionalProperties": false,
+            "$defs": {
+              "Address": {
+                "additionalProperties": false,
+                "properties": {
+                  "city": {
+                    "title": "City",
+                    "type": "string"
+                  },
+                  "postal_code": {
+                    "title": "Postal Code",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "city",
+                  "postal_code"
+                ],
+                "title": "Address",
+                "type": "object"
+              },
+              "Person": {
+                "additionalProperties": false,
+                "properties": {
+                  "name": {
+                    "title": "Name",
+                    "type": "string"
+                  },
+                  "address": {
+                    "$ref": "#/$defs/Address"
+                  }
+                },
+                "required": [
+                  "name",
+                  "address"
+                ],
+                "title": "Person",
+                "type": "object"
+              }
+            }
+          }
+        }
+      },
+      "expected": {
+        "properties": {
+          "people": {
+            "type": "array",
+            "required": true,
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "required": true
+                },
+                "address": {
+                  "type": "object",
+                  "required": true,
+                  "properties": {
+                    "city": {
+                      "type": "string",
+                      "required": true
+                    },
+                    "postal_code": {
+                      "type": "string",
+                      "required": true
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "error": null
+    },
+    {
+      "id": "sig_literal",
+      "category": "signature",
+      "description": "Literal string parameters become a string enum of those values.",
+      "status": "pass",
+      "observed": {
+        "type": "function",
+        "function": {
+          "name": "paint",
+          "description": "Paint a surface.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "color": {
+                "enum": [
+                  "red",
+                  "blue",
+                  "green"
+                ],
+                "type": "string",
+                "description": "Primary color name."
+              }
+            },
+            "required": [
+              "color"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "expected": {
+        "properties": {
+          "color": {
+            "type": "string",
+            "required": true,
+            "nullable": false,
+            "enum": [
+              "red",
+              "blue",
+              "green"
+            ]
+          }
+        }
+      },
+      "error": null
+    },
+    {
+      "id": "sig_model_field_named_required",
+      "category": "signature",
+      "description": "A Pydantic field literally named required stays a property; it does not replace the keyword.",
+      "status": "pass",
+      "observed": {
+        "type": "function",
+        "function": {
+          "name": "submit_policy",
+          "description": "Submit a policy.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "policy": {
+                "additionalProperties": false,
+                "description": "Policy payload. The field named required is the level, not a keyword.",
+                "properties": {
+                  "required": {
+                    "title": "Required",
+                    "type": "string"
+                  },
+                  "count": {
+                    "default": 1,
+                    "title": "Count",
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "required"
+                ],
+                "title": "Policy",
+                "type": "object"
+              }
+            },
+            "required": [
+              "policy"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "expected": {
+        "properties": {
+          "policy": {
+            "type": "object",
+            "required": true,
+            "properties": {
+              "required": {
+                "type": "string",
+                "required": true
+              },
+              "count": {
+                "type": "integer",
+                "required": false
+              }
+            }
+          }
+        }
+      },
+      "error": null
+    },
+    {
+      "id": "sig_nested_model",
+      "category": "signature",
+      "description": "Nested Pydantic models stay nested objects after local $ref resolution.",
+      "status": "pass",
+      "observed": {
+        "type": "function",
+        "function": {
+          "name": "save_person",
+          "description": "Save a person record.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "person": {
+                "additionalProperties": false,
+                "properties": {
+                  "name": {
+                    "title": "Name",
+                    "type": "string"
+                  },
+                  "address": {
+                    "$ref": "#/$defs/Address"
+                  }
+                },
+                "required": [
+                  "name",
+                  "address"
+                ],
+                "title": "Person",
+                "type": "object",
+                "description": "Person to store, including a nested address."
+              }
+            },
+            "required": [
+              "person"
+            ],
+            "additionalProperties": false,
+            "$defs": {
+              "Address": {
+                "additionalProperties": false,
+                "properties": {
+                  "city": {
+                    "title": "City",
+                    "type": "string"
+                  },
+                  "postal_code": {
+                    "title": "Postal Code",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "city",
+                  "postal_code"
+                ],
+                "title": "Address",
+                "type": "object"
+              }
+            }
+          }
+        }
+      },
+      "expected": {
+        "properties": {
+          "person": {
+            "type": "object",
+            "required": true,
+            "properties": {
+              "name": {
+                "type": "string",
+                "required": true
+              },
+              "address": {
+                "type": "object",
+                "required": true,
+                "properties": {
+                  "city": {
+                    "type": "string",
+                    "required": true
+                  },
+                  "postal_code": {
+                    "type": "string",
+                    "required": true
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "error": null
+    },
+    {
+      "id": "sig_optional_none",
+      "category": "signature",
+      "description": "str | None without a default is required and nullable; Optional[str] = None is not required.",
+      "status": "pass",
+      "observed": {
+        "type": "function",
+        "function": {
+          "name": "tag_item",
+          "description": "Tag an item.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "item_id": {
+                "type": "string",
+                "description": "Item identifier."
+              },
+              "label": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "Label, or null when the item is unlabeled."
+              },
+              "note": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "Optional operator note.",
+                "default": null
+              }
+            },
+            "required": [
+              "item_id",
+              "label"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "expected": {
+        "properties": {
+          "item_id": {
+            "type": "string",
+            "required": true,
+            "nullable": false
+          },
+          "label": {
+            "type": "string",
+            "required": true,
+            "nullable": true
+          },
+          "note": {
+            "type": "string",
+            "required": false,
+            "nullable": true
+          }
+        }
+      },
+      "error": null
+    },
+    {
+      "id": "sig_param_named_required",
+      "category": "signature",
+      "description": "A parameter literally named required is a string property and is listed in required.",
+      "status": "pass",
+      "observed": {
+        "type": "function",
+        "function": {
+          "name": "set_policy",
+          "description": "Set a policy flag.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "required": {
+                "type": "string",
+                "description": "Requirement level for this policy."
+              },
+              "note": {
+                "type": "string",
+                "description": "Optional operator note.",
+                "default": ""
+              }
+            },
+            "required": [
+              "required"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "expected": {
+        "properties": {
+          "required": {
+            "type": "string",
+            "required": true
+          },
+          "note": {
+            "type": "string",
+            "required": false
+          }
+        }
+      },
+      "error": null
+    },
+    {
+      "id": "sig_typeddict",
+      "category": "signature",
+      "description": "TypedDict Required keys are required; total=False and NotRequired keys are not.",
+      "status": "pass",
+      "observed": {
+        "type": "function",
+        "function": {
+          "name": "describe_movie",
+          "description": "Describe a movie.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "movie": {
+                "properties": {
+                  "title": {
+                    "title": "Title",
+                    "type": "string"
+                  },
+                  "year": {
+                    "title": "Year",
+                    "type": "integer"
+                  },
+                  "tagline": {
+                    "title": "Tagline",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "title"
+                ],
+                "title": "Movie",
+                "type": "object",
+                "description": "Movie record. Title is required; year and tagline are not."
+              }
+            },
+            "required": [
+              "movie"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "expected": {
+        "properties": {
+          "movie": {
+            "type": "object",
+            "required": true,
+            "properties": {
+              "title": {
+                "type": "string",
+                "required": true
+              },
+              "year": {
+                "type": "integer",
+                "required": false
+              },
+              "tagline": {
+                "type": "string",
+                "required": false
+              }
+            }
+          }
+        }
+      },
+      "error": null
+    },
+    {
+      "id": "sig_union",
+      "category": "signature",
+      "description": "int | str is a non-null union of integer and string.",
+      "status": "pass",
+      "observed": {
+        "type": "function",
+        "function": {
+          "name": "echo_id",
+          "description": "Echo an identifier.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "value": {
+                "anyOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "string"
+                  }
+                ],
+                "description": "Integer or string identifier."
+              }
+            },
+            "required": [
+              "value"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "expected": {
+        "properties": {
+          "value": {
+            "required": true,
+            "nullable": false,
+            "any_of_types": [
+              "integer",
+              "string"
+            ]
+          }
+        }
+      },
+      "error": null
+    },
+    {
+      "id": "sig_varargs",
+      "category": "signature",
+      "description": "*args is an array parameter, or conversion fails with an error that names it.",
+      "status": "pass",
+      "observed": {
+        "type": "function",
+        "function": {
+          "name": "join_words",
+          "description": "Join words.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "sep": {
+                "type": "string",
+                "description": "Separator placed between words."
+              },
+              "words": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Words to join, in order."
+              }
+            },
+            "required": [
+              "sep"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "expected": {
+        "properties": {
+          "sep": {
+            "type": "string",
+            "required": true
+          },
+          "words": {
+            "type": "array",
+            "required": false,
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "accept_rejection_mentioning": [
+          "words",
+          "*args",
+          "varargs",
+          "variadic",
+          "var_positional"
+        ]
+      },
+      "error": null
+    },
+    {
+      "id": "strict_defaults",
+      "category": "schema_validity",
+      "description": "Strict mode for a function with defaults has no default keyword and lists every property as required.",
+      "status": "pass",
+      "observed": {
+        "type": "function",
+        "function": {
+          "name": "search_documents",
+          "description": "Search documents.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "query": {
+                "type": "string",
+                "description": "The search query."
+              },
+              "limit": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "description": "Maximum number of hits to return."
+              }
+            },
+            "required": [
+              "query",
+              "limit"
+            ],
+            "additionalProperties": false
+          },
+          "strict": true
+        }
+      },
+      "expected": {
+        "target": "openai_strict"
+      },
+      "error": null
+    },
+    {
+      "id": "strict_enum",
+      "category": "schema_validity",
+      "description": "A string Enum parameter stays inside the strict-mode subset.",
+      "status": "pass",
+      "observed": {
+        "type": "function",
+        "function": {
+          "name": "set_priority",
+          "description": "Set a priority.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "priority": {
+                "enum": [
+                  "low",
+                  "medium",
+                  "high"
+                ],
+                "title": "Priority",
+                "type": "string",
+                "description": "Urgency level."
+              }
+            },
+            "required": [
+              "priority"
+            ],
+            "additionalProperties": false
+          },
+          "strict": true
+        }
+      },
+      "expected": {
+        "target": "openai_strict"
+      },
+      "error": null
+    },
+    {
+      "id": "strict_flat",
+      "category": "schema_validity",
+      "description": "A fully required flat object is valid OpenAI strict mode when strict output is requested.",
+      "status": "pass",
+      "observed": {
+        "type": "function",
+        "function": {
+          "name": "get_weather",
+          "description": "Fetch the weather.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "location": {
+                "type": "string",
+                "description": "City name."
+              },
+              "unit": {
+                "enum": [
+                  "C",
+                  "F"
+                ],
+                "type": "string",
+                "description": "Temperature unit."
+              }
+            },
+            "required": [
+              "location",
+              "unit"
+            ],
+            "additionalProperties": false
+          },
+          "strict": true
+        }
+      },
+      "expected": {
+        "target": "openai_strict"
+      },
+      "error": null
+    },
+    {
+      "id": "strict_nested",
+      "category": "schema_validity",
+      "description": "Strict mode closes nested objects and lists every nested property in required.",
+      "status": "pass",
+      "observed": {
+        "type": "function",
+        "function": {
+          "name": "save_person",
+          "description": "Save a person record.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "person": {
+                "additionalProperties": false,
+                "properties": {
+                  "name": {
+                    "title": "Name",
+                    "type": "string"
+                  },
+                  "address": {
+                    "$ref": "#/$defs/Address"
+                  }
+                },
+                "required": [
+                  "name",
+                  "address"
+                ],
+                "title": "Person",
+                "type": "object",
+                "description": "Person to store, including a nested address."
+              }
+            },
+            "required": [
+              "person"
+            ],
+            "additionalProperties": false,
+            "$defs": {
+              "Address": {
+                "additionalProperties": false,
+                "properties": {
+                  "city": {
+                    "title": "City",
+                    "type": "string"
+                  },
+                  "postal_code": {
+                    "title": "Postal Code",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "city",
+                  "postal_code"
+                ],
+                "title": "Address",
+                "type": "object"
+              }
+            }
+          },
+          "strict": true
+        }
+      },
+      "expected": {
+        "target": "openai_strict"
+      },
+      "error": null
+    }
+  ]
+}

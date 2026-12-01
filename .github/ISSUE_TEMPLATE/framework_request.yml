@@ -1,0 +1,25 @@
+name: Framework request
+description: Add an agent framework to the leaderboard.
+title: "framework: "
+labels: []
+body:
+  - type: input
+    id: package
+    attributes:
+      label: Distribution and version to pin
+      placeholder: some-framework==1.2.3
+    validations:
+      required: true
+  - type: textarea
+    id: apis
+    attributes:
+      label: Schema and loop APIs
+      description: The public functions that convert a Python callable to a tool schema, and whether a scripted model can drive the tool loop.
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: Why this framework belongs on the board
+    validations:
+      required: true

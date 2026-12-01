@@ -1,0 +1,63 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  harness:
+    name: harness (${{ matrix.python }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.10", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Install harness
+        run: python -m pip install -e ".[dev]"
+      - name: Ruff
+        run: |
+          ruff check src tests scripts
+          ruff format --check src tests scripts
+      - name: Pytest
+        run: pytest
+      - name: Reference run
+        run: toolcompat run --framework reference --out results/ci
+      - uses: actions/upload-artifact@v4
+        with:
+          name: toolcompat-reference-py${{ matrix.python }}
+          path: results/ci/reference.json
+
+  frameworks:
+    name: ${{ matrix.framework }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - framework: dspy
+            extra: dspy
+            python: "3.12"
+          - framework: langchain
+            extra: langchain
+            python: "3.12"
+          - framework: openai-agents
+            extra: openai-agents
+            python: "3.12"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Install extra
+        run: python -m pip install -e ".[dev,${{ matrix.extra }}]"
+      - name: Benchmark
+        run: toolcompat run --framework ${{ matrix.framework }} --out results/ci
+      - uses: actions/upload-artifact@v4
+        with:
+          name: toolcompat-${{ matrix.framework }}
+          path: results/ci/*.json
