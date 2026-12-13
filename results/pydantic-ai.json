@@ -2,14 +2,14 @@
   "toolcompat_version": "0.2.0",
   "framework": "pydantic-ai",
   "framework_version": "2.77.0",
-  "python": "3.12.3",
-  "generated_at": "2026-12-01T15:12:38.623346+00:00",
+  "python": "3.12.15",
+  "generated_at": "2026-12-13T00:25:14.611071+00:00",
   "summary": {
-    "pass": 29,
+    "pass": 30,
     "fail": 14,
     "n/a": 2,
     "skipped": 0,
-    "total": 45
+    "total": 46
   },
   "cases": [
     {
@@ -1531,6 +1531,60 @@
             "type": "string",
             "required": true,
             "format": "path"
+          }
+        }
+      },
+      "error": null
+    },
+    {
+      "id": "sig_postponed_annotations",
+      "category": "signature",
+      "description": "A function defined in a module with `from __future__ import annotations` (PEP 563) still converts to the same schema as the identical function without it.",
+      "spec": "PEP 563 stores annotations as strings. A converter must resolve them (for example with typing.get_type_hints) before building the schema. Crashing on a string annotation such as 'Literal' is a failure.",
+      "status": "pass",
+      "observed": {
+        "type": "function",
+        "function": {
+          "name": "get_weather_postponed",
+          "description": "Fetch the weather.",
+          "parameters": {
+            "additionalProperties": false,
+            "properties": {
+              "location": {
+                "description": "City name.",
+                "type": "string"
+              },
+              "unit": {
+                "description": "Temperature unit.",
+                "enum": [
+                  "C",
+                  "F"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "location",
+              "unit"
+            ],
+            "type": "object"
+          },
+          "strict": false
+        }
+      },
+      "expected": {
+        "properties": {
+          "location": {
+            "type": "string",
+            "required": true
+          },
+          "unit": {
+            "type": "string",
+            "required": true,
+            "enum": [
+              "C",
+              "F"
+            ]
           }
         }
       },

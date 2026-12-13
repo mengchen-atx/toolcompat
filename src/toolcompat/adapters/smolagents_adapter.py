@@ -97,7 +97,7 @@ class SmolagentsAdapter(FrameworkAdapter):
         for step in agent.memory.steps:
             if not isinstance(step, ActionStep):
                 continue
-            if step.observations:
+            if step.observations and not _is_final_answer(step):
                 messages.append(str(step.observations))
             if step.error is not None:
                 messages.append(str(step.error))
@@ -108,6 +108,11 @@ class SmolagentsAdapter(FrameworkAdapter):
             executed=[],
             channel=channel,
         )
+
+
+def _is_final_answer(step: ActionStep) -> bool:
+    """The scripted ``final_answer`` call's observation is the answer, not a tool result."""
+    return any(getattr(call, "name", None) == "final_answer" for call in step.tool_calls or [])
 
 
 def adapter() -> SmolagentsAdapter:
@@ -123,7 +128,23 @@ class _ScriptedModel(Model):
     def generate(self, messages: list[Any], **kwargs: Any) -> ChatMessage:
         del messages, kwargs
         if self._sent:
-            return ChatMessage(role=MessageRole.ASSISTANT, content="done", tool_calls=[])
+            # ToolCallingAgent ends a run when the model calls the built-in
+            # ``final_answer`` tool. A plain text reply with no tool calls is
+            # parsed as a tool call, fails ("does not contain any JSON blob"),
+            # and is retried until max_steps, which polluted every observation.
+            return ChatMessage(
+                role=MessageRole.ASSISTANT,
+                content="",
+                tool_calls=[
+                    ChatMessageToolCall(
+                        id="call_final",
+                        type="function",
+                        function=ChatMessageToolCallFunction(
+                            name="final_answer", arguments={"answer": "done"}
+                        ),
+                    )
+                ],
+            )
         self._sent = True
         tool_calls = []
         for call in self._calls:

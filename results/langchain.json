@@ -2,14 +2,14 @@
   "toolcompat_version": "0.2.0",
   "framework": "langchain",
   "framework_version": "1.8.5",
-  "python": "3.12.3",
-  "generated_at": "2026-12-01T15:13:38.930469+00:00",
+  "python": "3.12.15",
+  "generated_at": "2026-12-13T00:25:06.378875+00:00",
   "summary": {
-    "pass": 37,
+    "pass": 38,
     "fail": 8,
     "n/a": 0,
     "skipped": 0,
-    "total": 45
+    "total": 46
   },
   "cases": [
     {
@@ -158,9 +158,9 @@
       "spec": "Arguments that are not JSON are an invalid tool call. The model-visible text names the tool and says the payload is JSON that could not be parsed.",
       "status": "fail",
       "observed": {
-        "message": "ValidationError: 1 validation error for AIMessage\ntool_calls.0.args\n  Input should be a valid dictionary [type=dict_type, input_value='{not json', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.12/v/dict_type",
-        "returned_to_model": false,
-        "exception_type": "LoopError",
+        "message": "",
+        "returned_to_model": true,
+        "exception_type": null,
         "function_calls": []
       },
       "expected": {
@@ -170,7 +170,7 @@
         ],
         "raw_arguments": "{not json"
       },
-      "error": "error was not returned to the model: ValidationError: 1 validation error for AIMessage\ntool_calls.0.args\n  Input should be a valid dictionary [type=dict_type, input_value='{not json', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.12/v/dict_type"
+      "error": "no error was produced; the tool call was accepted"
     },
     {
       "id": "err_missing_required",
@@ -353,11 +353,11 @@
       "status": "fail",
       "observed": {
         "channel": "langgraph.prebuilt.create_react_agent + GenericFakeChatModel",
-        "completed": false,
-        "returned_to_model": false,
+        "completed": true,
+        "returned_to_model": true,
         "function_calls": [],
         "messages": [],
-        "error": "ValidationError: 1 validation error for AIMessage\ntool_calls.0.args\n  Input should be a valid dictionary [type=dict_type, input_value='{not json', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.12/v/dict_type"
+        "error": null
       },
       "expected": {
         "calls": [
@@ -377,7 +377,7 @@
           "get_weather"
         ]
       },
-      "error": "loop aborted: ValidationError: 1 validation error for AIMessage\ntool_calls.0.args\n  Input should be a valid dictionary [type=dict_type, input_value='{not json', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.12/v/dict_type"
+      "error": "model-visible text matches none of ['json', 'parse', 'malformed', 'decode']"
     },
     {
       "id": "loop_missing_arg",
@@ -1590,6 +1590,58 @@
             "type": "string",
             "required": true,
             "format": "path"
+          }
+        }
+      },
+      "error": null
+    },
+    {
+      "id": "sig_postponed_annotations",
+      "category": "signature",
+      "description": "A function defined in a module with `from __future__ import annotations` (PEP 563) still converts to the same schema as the identical function without it.",
+      "spec": "PEP 563 stores annotations as strings. A converter must resolve them (for example with typing.get_type_hints) before building the schema. Crashing on a string annotation such as 'Literal' is a failure.",
+      "status": "pass",
+      "observed": {
+        "type": "function",
+        "function": {
+          "name": "get_weather_postponed",
+          "description": "Fetch the weather.",
+          "parameters": {
+            "properties": {
+              "location": {
+                "description": "City name.",
+                "type": "string"
+              },
+              "unit": {
+                "description": "Temperature unit.",
+                "enum": [
+                  "C",
+                  "F"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "location",
+              "unit"
+            ],
+            "type": "object"
+          }
+        }
+      },
+      "expected": {
+        "properties": {
+          "location": {
+            "type": "string",
+            "required": true
+          },
+          "unit": {
+            "type": "string",
+            "required": true,
+            "enum": [
+              "C",
+              "F"
+            ]
           }
         }
       },

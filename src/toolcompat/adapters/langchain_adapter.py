@@ -14,6 +14,7 @@ is the loop, so these cases are no longer skipped.
 from __future__ import annotations
 
 import importlib.metadata
+import json
 import warnings
 from typing import Any
 
@@ -144,20 +145,29 @@ def adapter() -> LangChainAdapter:
 
 
 def _scripted_message(calls: list[LoopCall]) -> AIMessage:
-    tool_calls: list[dict[str, Any]] = []
+    """Build the AIMessage a provider integration would produce for these calls.
+
+    Providers hand LangChain tool arguments as a JSON string in
+    ``additional_kwargs["tool_calls"]``. ``AIMessage`` parses that string with
+    ``default_tool_parser``: valid JSON becomes a ``tool_calls`` entry, and
+    arguments that are not JSON become an ``invalid_tool_calls`` entry. Putting a
+    raw non-JSON string straight into ``tool_calls[*].args`` is not something a
+    provider does; it fails ``AIMessage`` validation before the agent runs.
+    """
+    raw_tool_calls: list[dict[str, Any]] = []
     for call in calls:
-        # AIMessage.tool_calls.args is a dict. A raw argument string is passed
-        # through so a validation error is the framework's, not a constructed bypass.
-        args: Any = call.raw_arguments if call.raw_arguments is not None else dict(call.arguments or {})
-        tool_calls.append(
+        if call.raw_arguments is not None:
+            arguments = call.raw_arguments
+        else:
+            arguments = json.dumps(dict(call.arguments or {}))
+        raw_tool_calls.append(
             {
-                "name": call.name,
-                "args": args,
                 "id": call.call_id,
-                "type": "tool_call",
+                "type": "function",
+                "function": {"name": call.name, "arguments": arguments},
             }
         )
-    return AIMessage(content="", tool_calls=tool_calls)
+    return AIMessage(content="", additional_kwargs={"tool_calls": raw_tool_calls})
 
 
 def _message_text(message: ToolMessage) -> str:
@@ -173,4 +183,3 @@ def _message_text(message: ToolMessage) -> str:
                 parts.append(block["text"])
         return "\n".join(parts)
     return str(content)
-

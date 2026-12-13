@@ -2,14 +2,14 @@
   "toolcompat_version": "0.2.0",
   "framework": "dspy",
   "framework_version": "3.5.0",
-  "python": "3.12.3",
-  "generated_at": "2026-12-01T15:11:01.975125+00:00",
+  "python": "3.12.15",
+  "generated_at": "2026-12-13T00:25:03.992953+00:00",
   "summary": {
-    "pass": 30,
+    "pass": 31,
     "fail": 11,
     "n/a": 4,
     "skipped": 0,
-    "total": 45
+    "total": 46
   },
   "cases": [
     {
@@ -47,7 +47,7 @@
       "spec": "A value outside a JSON Schema enum is a model-visible error naming the tool and the argument.",
       "status": "pass",
       "observed": {
-        "message": "Execution error in paint: \nTraceback (most recent call last):\n  File \"/tmp/venvs/dspy/lib/python3.12/site-packages/dspy/adapters/types/tool.py\", line 204, in _validate_and_parse_args\n    validate(instance=instance, schema=self.args[k])\n  File \"/tmp/venvs/dspy/lib/python3.12/site-packages/jsonschema/validators.py\", line 1332, in validate\n    raise error\njsonschema.exceptions.ValidationError: 'purpl...<1578 chars>",
+        "message": "Execution error in paint: \nTraceback (most recent call last):\n  File \"/workspace/toolcompat-envs/dspy/lib/python3.12/site-packages/dspy/adapters/types/tool.py\", line 204, in _validate_and_parse_args\n    validate(instance=instance, schema=self.args[k])\n  File \"/workspace/toolcompat-envs/dspy/lib/python3.12/site-packages/jsonschema/validators.py\", line 1332, in validate\n    raise error\njsonschema.ex...<1674 chars>",
         "returned_to_model": true,
         "exception_type": null,
         "function_calls": []
@@ -70,7 +70,7 @@
       "spec": "additionalProperties false, or the equivalent tool check, rejects an unknown argument in text the model can read. Dropping the argument and running the function does not pass.",
       "status": "pass",
       "observed": {
-        "message": "Execution error in get_weather: \nTraceback (most recent call last):\n  File \"/tmp/venvs/dspy/lib/python3.12/site-packages/dspy/predict/react.py\", line 245, in _execute_tool_calls\n    value = self.tools[tool_call.name](**(tool_call.args or {}))\n            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/venvs/dspy/lib/python3.12/site-packages/dspy/utils/callback.py\", line 402, in s...<949 chars>",
+        "message": "Execution error in get_weather: \nTraceback (most recent call last):\n  File \"/workspace/toolcompat-envs/dspy/lib/python3.12/site-packages/dspy/predict/react.py\", line 245, in _execute_tool_calls\n    value = self.tools[tool_call.name](**(tool_call.args or {}))\n            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/workspace/toolcompat-envs/dspy/lib/python3.12/site-packages/dspy/ut...<1013 chars>",
         "returned_to_model": true,
         "exception_type": null,
         "function_calls": []
@@ -116,7 +116,7 @@
       "spec": "The text the model would see names the tool and the missing argument and says what to fix. An exception that never becomes a tool result does not pass.",
       "status": "pass",
       "observed": {
-        "message": "Execution error in get_weather: \nTraceback (most recent call last):\n  File \"/tmp/venvs/dspy/lib/python3.12/site-packages/dspy/predict/react.py\", line 245, in _execute_tool_calls\n    value = self.tools[tool_call.name](**(tool_call.args or {}))\n            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/venvs/dspy/lib/python3.12/site-packages/dspy/utils/callback.py\", line 402, in s...<766 chars>",
+        "message": "Execution error in get_weather: \nTraceback (most recent call last):\n  File \"/workspace/toolcompat-envs/dspy/lib/python3.12/site-packages/dspy/predict/react.py\", line 245, in _execute_tool_calls\n    value = self.tools[tool_call.name](**(tool_call.args or {}))\n            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/workspace/toolcompat-envs/dspy/lib/python3.12/site-packages/dspy/ut...<814 chars>",
         "returned_to_model": true,
         "exception_type": null,
         "function_calls": []
@@ -136,7 +136,7 @@
       "spec": "A RuntimeError from the tool body is returned to the model with the tool name and message. An uncaught exception is a failure.",
       "status": "pass",
       "observed": {
-        "message": "Execution error in explode: \nTraceback (most recent call last):\n  File \"/tmp/venvs/dspy/lib/python3.12/site-packages/dspy/predict/react.py\", line 245, in _execute_tool_calls\n    value = self.tools[tool_call.name](**(tool_call.args or {}))\n            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/venvs/dspy/lib/python3.12/site-packages/dspy/utils/callback.py\", line 402, in sync_...<846 chars>",
+        "message": "Execution error in explode: \nTraceback (most recent call last):\n  File \"/workspace/toolcompat-envs/dspy/lib/python3.12/site-packages/dspy/predict/react.py\", line 245, in _execute_tool_calls\n    value = self.tools[tool_call.name](**(tool_call.args or {}))\n            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/workspace/toolcompat-envs/dspy/lib/python3.12/site-packages/dspy/utils/...<892 chars>",
         "returned_to_model": true,
         "exception_type": null,
         "function_calls": [
@@ -161,7 +161,7 @@
       "spec": "A wrong JSON type is a model-visible error naming the tool and the argument. Raising ValidationError out of the tool call does not pass.",
       "status": "pass",
       "observed": {
-        "message": "Execution error in set_limit: \nTraceback (most recent call last):\n  File \"/tmp/venvs/dspy/lib/python3.12/site-packages/dspy/adapters/types/tool.py\", line 204, in _validate_and_parse_args\n    validate(instance=instance, schema=self.args[k])\n  File \"/tmp/venvs/dspy/lib/python3.12/site-packages/jsonschema/validators.py\", line 1332, in validate\n    raise error\njsonschema.exceptions.ValidationError: 'm...<1515 chars>",
+        "message": "Execution error in set_limit: \nTraceback (most recent call last):\n  File \"/workspace/toolcompat-envs/dspy/lib/python3.12/site-packages/dspy/adapters/types/tool.py\", line 204, in _validate_and_parse_args\n    validate(instance=instance, schema=self.args[k])\n  File \"/workspace/toolcompat-envs/dspy/lib/python3.12/site-packages/jsonschema/validators.py\", line 1332, in validate\n    raise error\njsonschem...<1611 chars>",
         "returned_to_model": true,
         "exception_type": null,
         "function_calls": []
@@ -250,8 +250,8 @@
         "function_calls": [],
         "messages": [
           {
-            "length": 949,
-            "prefix": "Execution error in get_weather: \nTraceback (most recent call last):\n  File \"/tmp/venvs/dspy/lib/python3.12/site-packages/dspy/predict/react.py\", line 245, in _execute_tool_calls\n    value = self.tools[tool_call.name](**(tool_call.args or {}))\n            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/venvs/dspy/lib/python3.12/site-packages/dspy/utils/callback.py\", line 402, in s"
+            "length": 1013,
+            "prefix": "Execution error in get_weather: \nTraceback (most recent call last):\n  File \"/workspace/toolcompat-envs/dspy/lib/python3.12/site-packages/dspy/predict/react.py\", line 245, in _execute_tool_calls\n    value = self.tools[tool_call.name](**(tool_call.args or {}))\n            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/workspace/toolcompat-envs/dspy/lib/python3.12/site-packages/dspy/ut"
           }
         ],
         "error": null
@@ -331,8 +331,8 @@
         "function_calls": [],
         "messages": [
           {
-            "length": 754,
-            "prefix": "Execution error in get_weather: \nTraceback (most recent call last):\n  File \"/tmp/venvs/dspy/lib/python3.12/site-packages/dspy/predict/react.py\", line 245, in _execute_tool_calls\n    value = self.tools[tool_call.name](**(tool_call.args or {}))\n            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/venvs/dspy/lib/python3.12/site-packages/dspy/utils/callback.py\", line 402, in s"
+            "length": 802,
+            "prefix": "Execution error in get_weather: \nTraceback (most recent call last):\n  File \"/workspace/toolcompat-envs/dspy/lib/python3.12/site-packages/dspy/predict/react.py\", line 245, in _execute_tool_calls\n    value = self.tools[tool_call.name](**(tool_call.args or {}))\n            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/workspace/toolcompat-envs/dspy/lib/python3.12/site-packages/dspy/ut"
           }
         ],
         "error": null
@@ -468,8 +468,8 @@
         ],
         "messages": [
           {
-            "length": 846,
-            "prefix": "Execution error in explode: \nTraceback (most recent call last):\n  File \"/tmp/venvs/dspy/lib/python3.12/site-packages/dspy/predict/react.py\", line 245, in _execute_tool_calls\n    value = self.tools[tool_call.name](**(tool_call.args or {}))\n            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/venvs/dspy/lib/python3.12/site-packages/dspy/utils/callback.py\", line 402, in sync_"
+            "length": 892,
+            "prefix": "Execution error in explode: \nTraceback (most recent call last):\n  File \"/workspace/toolcompat-envs/dspy/lib/python3.12/site-packages/dspy/predict/react.py\", line 245, in _execute_tool_calls\n    value = self.tools[tool_call.name](**(tool_call.args or {}))\n            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/workspace/toolcompat-envs/dspy/lib/python3.12/site-packages/dspy/utils/"
           }
         ],
         "error": null
@@ -551,8 +551,8 @@
         "function_calls": [],
         "messages": [
           {
-            "length": 1515,
-            "prefix": "Execution error in set_limit: \nTraceback (most recent call last):\n  File \"/tmp/venvs/dspy/lib/python3.12/site-packages/dspy/adapters/types/tool.py\", line 204, in _validate_and_parse_args\n    validate(instance=instance, schema=self.args[k])\n  File \"/tmp/venvs/dspy/lib/python3.12/site-packages/jsonschema/validators.py\", line 1332, in validate\n    raise error\njsonschema.exceptions.ValidationError: 'm"
+            "length": 1611,
+            "prefix": "Execution error in set_limit: \nTraceback (most recent call last):\n  File \"/workspace/toolcompat-envs/dspy/lib/python3.12/site-packages/dspy/adapters/types/tool.py\", line 204, in _validate_and_parse_args\n    validate(instance=instance, schema=self.args[k])\n  File \"/workspace/toolcompat-envs/dspy/lib/python3.12/site-packages/jsonschema/validators.py\", line 1332, in validate\n    raise error\njsonschem"
           }
         ],
         "error": null
@@ -1444,6 +1444,56 @@
             "type": "string",
             "required": true,
             "format": "path"
+          }
+        }
+      },
+      "error": null
+    },
+    {
+      "id": "sig_postponed_annotations",
+      "category": "signature",
+      "description": "A function defined in a module with `from __future__ import annotations` (PEP 563) still converts to the same schema as the identical function without it.",
+      "spec": "PEP 563 stores annotations as strings. A converter must resolve them (for example with typing.get_type_hints) before building the schema. Crashing on a string annotation such as 'Literal' is a failure.",
+      "status": "pass",
+      "observed": {
+        "type": "function",
+        "function": {
+          "name": "get_weather_postponed",
+          "description": "Fetch the weather.\n\n    Args:\n        location: City name.\n        unit: Temperature unit.\n    ",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "location": {
+                "type": "string"
+              },
+              "unit": {
+                "enum": [
+                  "C",
+                  "F"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "location",
+              "unit"
+            ]
+          }
+        }
+      },
+      "expected": {
+        "properties": {
+          "location": {
+            "type": "string",
+            "required": true
+          },
+          "unit": {
+            "type": "string",
+            "required": true,
+            "enum": [
+              "C",
+              "F"
+            ]
           }
         }
       },

@@ -1,7 +1,5 @@
 """Fixture functions and models. Cases point at these; they are not expected outputs."""
 
-from __future__ import annotations
-
 from dataclasses import dataclass
 from datetime import datetime
 from enum import Enum
@@ -51,7 +49,7 @@ class Node(BaseModel):
 
     model_config = ConfigDict(extra="forbid")
     name: str
-    child: Node | None = None
+    child: "Node | None" = None
 
 
 class Cat(BaseModel):

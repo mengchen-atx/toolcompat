@@ -1,11 +1,20 @@
 """CrewAI adapter.
 
-Schemas come from ``@tool`` / ``Tool.args_schema.model_json_schema``, which is
-the JSON schema the agent sends. The loop is ``LiteAgent.kickoff`` driven by a
-``BaseLLM`` whose ``call`` returns scripted tool calls and then a final answer.
-That is the native tool-calling path in ``AgentExecutor``: a list of
-``{name, arguments, id}`` objects is executed and the tool result is appended
-to the message list the next ``call`` sees.
+Schemas are the native function-calling tools ``Agent`` sends to the model:
+``crewai.utilities.agent_utils.convert_tools_to_openai_schema`` turns each
+``@tool`` into an OpenAI tool and always sets ``"strict": true``. That document,
+not the raw ``args_schema.model_json_schema()``, is what the model receives, so
+it is what the signature and strict cases score. CrewAI has no non-strict switch.
+
+The loop is ``Agent.kickoff`` with a ``BaseLLM`` that reports
+``supports_function_calling() == True``. The executor then uses native tool
+calling: it passes the OpenAI tools to ``llm.call``, a returned list of
+``{id, type, function: {name, arguments}}`` objects is executed, and each result
+is appended as a ``role: "tool"`` message that the next ``call`` sees. The
+adapter records exactly those tool messages, i.e. what the model would read.
+
+(The previous adapter drove the deprecated, text-only ``LiteAgent`` ReAct loop,
+which cannot return native tool calls and only runs one action per turn.)
 
 CrewAI's MCP integration (``Agent.get_mcp_tools``) only consumes MCP servers.
 It does not publish a Python tool as an MCP ``inputSchema``. There is no
@@ -22,9 +31,10 @@ from typing import Any
 os.environ.setdefault("CREWAI_DISABLE_TELEMETRY", "true")
 os.environ.setdefault("OTEL_SDK_DISABLED", "true")
 
-from crewai.lite_agent import LiteAgent
+from crewai import Agent
 from crewai.llms.base_llm import BaseLLM
 from crewai.tools import tool as crew_tool
+from crewai.utilities.agent_utils import convert_tools_to_openai_schema
 
 from toolcompat.adapters.base import FrameworkAdapter
 from toolcompat.models import ErrorObservation, LoopCall, LoopObservation
@@ -45,17 +55,21 @@ class CrewAIAdapter(FrameworkAdapter):
         return importlib.metadata.version("crewai")
 
     def to_openai_schema(self, fn: Any, *, strict: bool = False) -> dict[str, Any]:
-        del strict  # CrewAI has no strict-mode switch. The args schema is the schema.
+        del strict  # CrewAI has no strict switch: native tool calling always sends strict=true.
         wrapped = crew_tool(fn)
-        parameters = wrapped.args_schema.model_json_schema()
-        return {
-            "type": "function",
-            "function": {
-                "name": wrapped.name,
-                "description": wrapped.description or "",
-                "parameters": parameters,
-            },
-        }
+        openai_tools, _, _ = convert_tools_to_openai_schema([wrapped])
+        if not openai_tools or not isinstance(openai_tools[0], dict):
+            raise TypeError("convert_tools_to_openai_schema returned no tool")
+        schema = dict(openai_tools[0])
+        function = schema.get("function")
+        if isinstance(function, dict) and function.get("parameters") == {}:
+            # convert_tools_to_openai_schema swallows schema errors and sends
+            # ``"parameters": {}``. Re-raise the underlying error so the result
+            # records why (for postponed annotations: PydanticUserError
+            # "... is not fully defined"). Every real args schema is an object.
+            wrapped.args_schema.model_json_schema()
+            raise RuntimeError("CrewAI sent an empty parameters object")
+        return schema
 
     def probe_error(
         self,
@@ -70,29 +84,33 @@ class CrewAIAdapter(FrameworkAdapter):
             call_id="call_err",
         )
         observed = self.run_loop([fn], [call])
-        message = "\n".join(observed.messages) if observed.messages else (observed.error or "")
+        if not observed.completed:
+            return ErrorObservation(
+                message=observed.error or "",
+                returned_to_model=False,
+                exception_type="LoopError",
+            )
+        message = "\n".join(observed.messages)
         return ErrorObservation(
             message=message,
-            returned_to_model=observed.completed and observed.returned_to_model,
+            returned_to_model=observed.returned_to_model and bool(observed.messages),
         )
 
     def run_loop(self, tools: list[Any], calls: list[LoopCall]) -> LoopObservation:
         wrapped = [crew_tool(fn) for fn in tools]
         model = _ScriptedLLM(calls)
-        agent = LiteAgent(
-            role="toolcompat",
-            goal="Execute the scripted tool turn.",
-            backstory="A deterministic benchmark agent.",
-            llm=model,
-            tools=wrapped,
-            verbose=False,
-            max_iterations=4,
-            respect_context_window=False,
-            use_stop_words=False,
-        )
-        channel = "crewai.LiteAgent.kickoff + scripted BaseLLM"
+        channel = "crewai.Agent.kickoff + scripted native-tool-calling BaseLLM"
         try:
-            result = agent.kickoff("run the scripted tool turn")
+            agent = Agent(
+                role="toolcompat",
+                goal="Execute the scripted tool turn.",
+                backstory="A deterministic benchmark agent.",
+                llm=model,
+                tools=wrapped,
+                verbose=False,
+                max_iter=4,
+            )
+            agent.kickoff("run the scripted tool turn")
         except Exception as exc:
             return LoopObservation(
                 completed=False,
@@ -102,15 +120,10 @@ class CrewAIAdapter(FrameworkAdapter):
                 error=f"{type(exc).__name__}: {exc}",
                 channel=channel,
             )
-        messages = [_message_text(item) for item in result.messages]
-        for failure in result.tool_failures:
-            messages.append(str(failure))
-        if result.raw:
-            messages.append(result.raw)
         return LoopObservation(
             completed=True,
-            returned_to_model=True,
-            messages=[item for item in messages if item],
+            returned_to_model=model.saw_tool_results,
+            messages=list(model.tool_messages),
             executed=[],
             channel=channel,
         )
@@ -121,7 +134,11 @@ def adapter() -> CrewAIAdapter:
 
 
 class _ScriptedLLM(BaseLLM):
-    """Return one scripted tool-call list, then the string ``done``."""
+    """Return one native tool-call list, then the string ``done``.
+
+    Tool results are read from the ``role: "tool"`` messages of later calls,
+    which is the channel the model sees them on.
+    """
 
     model: str = "toolcompat-scripted"
 
@@ -129,6 +146,11 @@ class _ScriptedLLM(BaseLLM):
         super().__init__(model="toolcompat-scripted", temperature=0)
         self._calls = calls
         self._turns = 0
+        self.tool_messages: list[str] = []
+        self.saw_tool_results = False
+
+    def supports_function_calling(self) -> bool:
+        return True
 
     def supports_stop_words(self) -> bool:
         return False
@@ -142,28 +164,28 @@ class _ScriptedLLM(BaseLLM):
         from_task: Any = None,
         from_agent: Any = None,
         response_model: type | None = None,
-    ) -> str:
-        del messages, tools, callbacks, available_functions, from_task, from_agent, response_model
+    ) -> Any:
+        del tools, callbacks, available_functions, from_task, from_agent, response_model
         self._turns += 1
         if self._turns > 1:
-            return "Thought: the tool turn is complete\nFinal Answer: done"
-        # LiteAgent parses a ReAct string. It does not pass tools into llm.call,
-        # so a list of native tool calls is treated as text and crashes.
-        blocks: list[str] = []
+            if isinstance(messages, list):
+                for message in messages:
+                    if isinstance(message, dict) and message.get("role") == "tool":
+                        self.saw_tool_results = True
+                        content = message.get("content", "")
+                        self.tool_messages.append(content if isinstance(content, str) else str(content))
+            return "done"
+        tool_calls: list[dict[str, Any]] = []
         for call in self._calls:
             if call.raw_arguments is not None:
                 payload = call.raw_arguments
             else:
                 payload = json.dumps(dict(call.arguments or {}))
-            blocks.append(f"Action: {call.name}\nAction Input: {payload}")
-        return "Thought: run the scripted tool calls\n" + "\n".join(blocks)
-
-
-def _message_text(message: Any) -> str:
-    if isinstance(message, dict):
-        content = message.get("content", "")
-        return content if isinstance(content, str) else str(content)
-    content = getattr(message, "content", None)
-    if isinstance(content, str):
-        return content
-    return str(message)
+            tool_calls.append(
+                {
+                    "id": call.call_id,
+                    "type": "function",
+                    "function": {"name": call.name, "arguments": payload},
+                }
+            )
+        return tool_calls
