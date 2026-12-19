@@ -24,6 +24,15 @@ from toolcompat.models import ErrorObservation, LoopCall, LoopObservation
 
 class OpenAIAgentsAdapter(FrameworkAdapter):
     name = "openai-agents"
+    anthropic_unavailable = (
+        "openai-agents function_tool exposes params_json_schema for Chat Completions. "
+        "0.26.1 has no converter that emits an Anthropic tool with input_schema."
+    )
+    mcp_unavailable = (
+        "openai-agents 0.26.1 is an MCP client. MCPServer.list_tools reads a server's "
+        "tools and MCPUtil.to_function_tool copies inputSchema onto a FunctionTool. "
+        "The SDK does not serve a function_tool as an MCP tools/list Tool."
+    )
 
     def version(self) -> str:
         return importlib.metadata.version("openai-agents")

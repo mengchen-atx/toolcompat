@@ -13,6 +13,12 @@ class FrameworkAdapter:
     name: str
     #: When set, every loop case is skipped with this TODO instead of failing.
     loop_skip_reason: str | None = None
+    #: When set, loop cases are ``n/a``: the framework has no model tool loop at all.
+    loop_not_applicable: str | None = None
+    #: Shown when ``to_anthropic_schema`` returns None.
+    anthropic_unavailable: str | None = None
+    #: Shown when ``to_mcp_schema`` returns None.
+    mcp_unavailable: str | None = None
 
     def version(self) -> str:
         raise NotImplementedError

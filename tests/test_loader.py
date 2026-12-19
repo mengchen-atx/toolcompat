@@ -9,9 +9,10 @@ _CATEGORIES = {"signature", "schema_validity", "loop", "error_feedback"}
 
 def test_suite_covers_every_category() -> None:
     cases = load_cases()
-    assert len(cases) >= 30
+    assert len(cases) >= 45
     assert {case.category for case in cases} == _CATEGORIES
     assert len({case.id for case in cases}) == len(cases)
+    assert all(case.spec.strip() for case in cases)
 
 
 def test_loop_cases_are_explicit_about_model_visible_behavior() -> None:
@@ -19,7 +20,10 @@ def test_loop_cases_are_explicit_about_model_visible_behavior() -> None:
     assert {case.id for case in loops} >= {
         "loop_unknown_tool",
         "loop_invented_arg",
+        "loop_missing_arg",
+        "loop_wrong_type",
         "loop_malformed_json",
         "loop_overlong_result",
         "loop_parallel",
+        "loop_tool_exception",
     }

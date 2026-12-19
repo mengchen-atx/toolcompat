@@ -91,13 +91,16 @@ def _validity(adapter: FrameworkAdapter, case: Case) -> CaseResult:
     if target == "anthropic":
         schema = adapter.to_anthropic_schema(case.fixture)
         if schema is None:
-            return _na(case, "adapter does not implement an Anthropic tool schema")
+            return _na(
+                case,
+                adapter.anthropic_unavailable or "adapter does not implement an Anthropic tool schema",
+            )
         problems = validate_anthropic_tool(schema)
         return _result(case, "fail" if problems else "pass", _compact(schema), _join(problems))
     if target == "mcp":
         schema = adapter.to_mcp_schema(case.fixture)
         if schema is None:
-            return _na(case, "adapter does not implement an MCP tool schema")
+            return _na(case, adapter.mcp_unavailable or "adapter does not implement an MCP tool schema")
         problems = validate_mcp_tool(schema)
         return _result(case, "fail" if problems else "pass", _compact(schema), _join(problems))
     strict = target == "openai_strict"
@@ -112,6 +115,8 @@ def _validity(adapter: FrameworkAdapter, case: Case) -> CaseResult:
 
 def _loop(adapter: FrameworkAdapter, case: Case) -> CaseResult:
     assert case.loop is not None
+    if adapter.loop_not_applicable:
+        return _na(case, adapter.loop_not_applicable)
     if adapter.loop_skip_reason:
         return _skipped(case, adapter.loop_skip_reason)
     tools = list(case.loop.tools) if case.loop.tools else [case.fixture]
@@ -181,6 +186,7 @@ def _result(case: Case, status: str, observed: Any, error: str | None) -> CaseRe
         observed=observed,
         expected=case.expectation(),
         error=error,
+        spec=case.spec,
     )
 
 

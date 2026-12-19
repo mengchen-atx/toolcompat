@@ -18,17 +18,23 @@ Python 3.10+ is required. The `langchain` extra requires Python 3.11+ because th
 uv pip install -e ".[dev,dspy]"
 uv pip install -e ".[dev,langchain]"
 uv pip install -e ".[dev,openai-agents]"
+uv pip install -e ".[dev,langgraph]"
+uv pip install -e ".[dev,crewai]"
+uv pip install -e ".[dev,smolagents]"
+uv pip install -e ".[dev,pydantic-ai]"
+uv pip install -e ".[dev,agentscope]"
+uv pip install -e ".[dev,fastmcp]"
 ```
 
-Versions in `pyproject.toml` are pinned on purpose. Bump a pin in its own change and regenerate `results/<framework>.json` with `toolcompat run`.
+Versions in `pyproject.toml` are pinned on purpose. The shared `pydantic==2.12.5` pin is the newest 2.12 release CrewAI 1.15.47 accepts (`pydantic<2.13`). Bump a pin in its own change and regenerate `results/<framework>.json` with `toolcompat run`.
 
 ## The contract
 
 Cases live in `src/toolcompat/cases/suite/`. The `reference` adapter is the spec oracle: `pytest` requires it to pass the whole suite. Do not weaken a case because a framework fails it. Record the failure.
 
 - **signature** — non-strict Chat Completions parameters. Required vs optional follows "no default" vs "has a default". `T | None` is nullable. `*args` is an array, or conversion raises an error that names the parameter. `**kwargs` sets `additionalProperties` to the value schema, or conversion raises an error that names it. Enum **values** are expected, not member names. Docstring checks look at Google-style `Args:` text.
-- **schema_validity** — structural acceptance only. OpenAI strict mode is `src/toolcompat/validators/strict_openai.py` (closed objects, every property required, the subset documented for Structured Outputs). Anthropic and MCP checks run only when the adapter returns a document; `None` is `n/a`.
-- **loop** — one scripted turn. `skipped` with a `TODO:` reason when the adapter has no loop hook. A skipped case must not be reported as a pass.
+- **schema_validity** — structural acceptance only. OpenAI strict mode is `src/toolcompat/validators/strict_openai.py` (closed objects, every property required, the subset documented for Structured Outputs). Anthropic checks follow the Messages API tool rules (name pattern, `input_schema.type` is the string `"object"`, no root `anyOf`/`oneOf`, property-name pattern). MCP checks follow the 2025-11-25 tools spec (`inputSchema` required, type string `"object"`, Draft 2020-12 when `$schema` is absent). `None` is `n/a`, and the adapter's `anthropic_unavailable` / `mcp_unavailable` string is the reason stored on the case.
+- **loop** — one scripted turn. `skipped` with a `TODO:` reason when the adapter's loop hook is not written yet. `n/a` when `loop_not_applicable` explains that the framework has no model loop. A skipped case must not be reported as a pass.
 - **error_feedback** — the model-facing string must name the tool and the argument and be actionable (`missing`, `invalid`, `expected`, …). An uncaught exception is a fail (`returned_to_model=False`).
 
 `toolcompat run` exits 0 when it finishes writing JSON, including when cases fail. A non-zero exit means the harness itself broke or the requested extra is not installed.
@@ -37,7 +43,7 @@ Cases live in `src/toolcompat/cases/suite/`. The `reference` adapter is the spec
 
 1. Put the function or model in `src/toolcompat/cases/fixtures.py` if it is not already there.
 2. Add a module under `src/toolcompat/cases/suite/` exporting `CASE` or `CASES`.
-3. Use a new lowercase id. The loader rejects duplicates and a suite under 30 cases.
+3. Use a new lowercase id. Set `spec` to the rule the case checks. The loader rejects duplicates, a missing spec, and a suite under 45 cases.
 4. If the body must be observed, append the function name to `fixtures.CALLS`.
 5. Confirm `reference` still passes: `toolcompat run --framework reference --out results/`.
 

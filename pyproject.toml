@@ -4,33 +4,62 @@ build-backend = "hatchling.build"
 
 [project]
 name = "toolcompat"
-version = "0.1.0"
+dynamic = ["version"]
 description = "Deterministic benchmark for agent-framework tool schemas and tool-loop reliability."
 readme = "README.md"
 license = "MIT"
 requires-python = ">=3.10"
 authors = [{ name = "Meng Chen" }]
-keywords = ["agents", "tools", "benchmark", "json-schema", "function-calling"]
+keywords = ["agents", "tools", "benchmark", "json-schema", "function-calling", "mcp"]
 classifiers = [
     "Development Status :: 4 - Beta",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
     "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+    "Topic :: Software Development :: Testing",
     "Typing :: Typed",
 ]
 dependencies = [
     "jsonschema==4.26.0",
-    "pydantic==2.14.4",
+    # Newest 2.12 release. CrewAI 1.15.47 requires pydantic>=2.11.9,<2.13, and every
+    # other extra accepts 2.12.5, so one pin keeps the oracle and the frameworks on
+    # the same schema generator.
+    "pydantic==2.12.5",
     "typing-extensions==4.16.0",
 ]
 
 [project.optional-dependencies]
 dspy = ["dspy==3.5.0"]
-langchain = ["langchain-core==1.8.5"]
+langchain = [
+    "langchain-core==1.8.5",
+    "langgraph==1.2.24",
+    "langchain-anthropic==1.7.13",
+    "langchain-mcp-adapters==0.3.2",
+    "mcp==1.26.0",
+]
+langgraph = [
+    "langchain-core==1.8.5",
+    "langgraph==1.2.24",
+    "langchain-anthropic==1.7.13",
+    "langchain-mcp-adapters==0.3.2",
+    "mcp==1.26.0",
+]
 openai-agents = ["openai-agents==0.26.1"]
+crewai = ["crewai==1.15.47"]
+smolagents = ["smolagents==1.26.0"]
+pydantic-ai = ["pydantic-ai==2.77.0"]
+agentscope = ["agentscope==2.0.12"]
+fastmcp = ["fastmcp==4.2.6"]
 dev = ["pytest==9.2.0", "ruff==0.17.6"]
+
+[tool.hatch.version]
+path = "src/toolcompat/__init__.py"
 
 [project.scripts]
 toolcompat = "toolcompat.cli:main"

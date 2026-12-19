@@ -10,13 +10,25 @@ from toolcompat.adapters.reference import ReferenceAdapter
 _OPTIONAL: dict[str, str] = {
     "dspy": "toolcompat.adapters.dspy_adapter",
     "langchain": "toolcompat.adapters.langchain_adapter",
+    "langgraph": "toolcompat.adapters.langgraph_adapter",
     "openai-agents": "toolcompat.adapters.openai_agents",
+    "crewai": "toolcompat.adapters.crewai_adapter",
+    "smolagents": "toolcompat.adapters.smolagents_adapter",
+    "pydantic-ai": "toolcompat.adapters.pydantic_ai_adapter",
+    "agentscope": "toolcompat.adapters.agentscope_adapter",
+    "fastmcp": "toolcompat.adapters.fastmcp_adapter",
 }
 _ALIASES = {
     "openai_agents": "openai-agents",
     "openai": "openai-agents",
     "langchain-core": "langchain",
     "langchain_core": "langchain",
+    "pydantic_ai": "pydantic-ai",
+    "pydanticai": "pydantic-ai",
+    "smolagent": "smolagents",
+    "agent-scope": "agentscope",
+    "agent_scope": "agentscope",
+    "fast-mcp": "fastmcp",
 }
 
 
@@ -31,6 +43,11 @@ class FrameworkUnavailableError(ImportError):
 def canonical_name(name: str) -> str:
     key = name.strip().lower().replace(" ", "-")
     return _ALIASES.get(key, key)
+
+
+def optional_frameworks() -> list[str]:
+    """Framework extras this build knows about, installed or not."""
+    return list(_OPTIONAL)
 
 
 def available_frameworks() -> list[str]:
