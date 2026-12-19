@@ -1,0 +1,231 @@
+{
+  "source_commit": "6ac7d072d69e38c310886abb83c86501c7472dff",
+  "toolcompat_version": "0.2.0",
+  "python": "3.12.15",
+  "case_count": 46,
+  "framework_count": 9,
+  "results_sha256": "292fa4bd534006c86a6f35f3e94ca3f7c0dc55486e3ee7ebeea7f16e288eecef",
+  "ranking": {
+    "formula": "pass_rate = pass / (pass + fail)",
+    "excluded": [
+      "n/a",
+      "skipped"
+    ],
+    "tie_break": "framework name ascending",
+    "oracle": "reference is listed first and is not scored"
+  },
+  "files": {
+    "agentscope.json": {
+      "sha256": "bf0a86507a31009f9bb649790d8a10e626bbae1d0b7eef1debec8bbd2b0cccc8",
+      "framework": "agentscope",
+      "framework_version": "2.0.12",
+      "generated_at": "2026-12-13T00:25:15.621129+00:00",
+      "pass": 30,
+      "fail": 12,
+      "n/a": 4,
+      "skipped": 0,
+      "applicable": 42,
+      "pass_rate": 0.7142857142857143
+    },
+    "crewai.json": {
+      "sha256": "dfbb3711767e33ba422d87e1c2b3f6601c0f8937fb0ed6f87d8e1a313a509632",
+      "framework": "crewai",
+      "framework_version": "1.15.47",
+      "generated_at": "2026-12-13T00:25:12.620629+00:00",
+      "pass": 24,
+      "fail": 18,
+      "n/a": 4,
+      "skipped": 0,
+      "applicable": 42,
+      "pass_rate": 0.5714285714285714
+    },
+    "dspy.json": {
+      "sha256": "56720c6d55291137852c551ed542c1ec8265394b22f654e18963ae5ed16c11f1",
+      "framework": "dspy",
+      "framework_version": "3.5.0",
+      "generated_at": "2026-12-13T00:25:03.992953+00:00",
+      "pass": 31,
+      "fail": 11,
+      "n/a": 4,
+      "skipped": 0,
+      "applicable": 42,
+      "pass_rate": 0.7380952380952381
+    },
+    "fastmcp.json": {
+      "sha256": "24abeedc641816eded985af9a595480566b6dc405d66621a0ebf22aae31b0622",
+      "framework": "fastmcp",
+      "framework_version": "4.2.6",
+      "generated_at": "2026-12-13T00:25:16.773333+00:00",
+      "pass": 34,
+      "fail": 2,
+      "n/a": 10,
+      "skipped": 0,
+      "applicable": 36,
+      "pass_rate": 0.9444444444444444
+    },
+    "langchain.json": {
+      "sha256": "16adc79db138c33d2e86227e748d50d669245fed62528e3433b2990a41bc463d",
+      "framework": "langchain",
+      "framework_version": "1.8.5",
+      "generated_at": "2026-12-13T00:25:06.378875+00:00",
+      "pass": 38,
+      "fail": 8,
+      "n/a": 0,
+      "skipped": 0,
+      "applicable": 46,
+      "pass_rate": 0.8260869565217391
+    },
+    "langgraph.json": {
+      "sha256": "fa05b6456790ebef14cd255eeffdef29ceb3d3c60b04558a38414e665ea59618",
+      "framework": "langgraph",
+      "framework_version": "1.2.24",
+      "generated_at": "2026-12-13T00:25:10.020287+00:00",
+      "pass": 38,
+      "fail": 8,
+      "n/a": 0,
+      "skipped": 0,
+      "applicable": 46,
+      "pass_rate": 0.8260869565217391
+    },
+    "openai-agents.json": {
+      "sha256": "08ff6dcd8bf31a76b9763e3bdc21b33d99e15d70a0a5c20b5541b602ee4f67ea",
+      "framework": "openai-agents",
+      "framework_version": "0.26.1",
+      "generated_at": "2026-12-13T00:25:07.698788+00:00",
+      "pass": 28,
+      "fail": 14,
+      "n/a": 4,
+      "skipped": 0,
+      "applicable": 42,
+      "pass_rate": 0.6666666666666666
+    },
+    "pydantic-ai.json": {
+      "sha256": "78ded5a2ae4327191c20963381599da929c8b53c3bffecfdeca8b3f9b8f835a0",
+      "framework": "pydantic-ai",
+      "framework_version": "2.77.0",
+      "generated_at": "2026-12-13T00:25:14.611071+00:00",
+      "pass": 30,
+      "fail": 14,
+      "n/a": 2,
+      "skipped": 0,
+      "applicable": 44,
+      "pass_rate": 0.6818181818181818
+    },
+    "reference.json": {
+      "sha256": "a0d8d8726167f44aa91f180c47dff3775b6598be1c2c3bb093352523efe99857",
+      "framework": "reference",
+      "framework_version": "0.2.0",
+      "generated_at": "2026-12-13T00:25:03.288753+00:00",
+      "pass": 46,
+      "fail": 0,
+      "n/a": 0,
+      "skipped": 0,
+      "applicable": 46,
+      "pass_rate": 1.0
+    },
+    "smolagents.json": {
+      "sha256": "c76edd918bfb890b640a16b319b24e1006580b2109077274f3b4f5eaacad2c9e",
+      "framework": "smolagents",
+      "framework_version": "1.26.0",
+      "generated_at": "2026-12-13T00:25:13.484166+00:00",
+      "pass": 19,
+      "fail": 23,
+      "n/a": 4,
+      "skipped": 0,
+      "applicable": 42,
+      "pass_rate": 0.4523809523809524
+    }
+  },
+  "leaderboard": [
+    {
+      "framework": "fastmcp",
+      "framework_version": "4.2.6",
+      "pass": 34,
+      "fail": 2,
+      "n/a": 10,
+      "skipped": 0,
+      "applicable": 36,
+      "pass_rate": 0.9444444444444444
+    },
+    {
+      "framework": "langchain",
+      "framework_version": "1.8.5",
+      "pass": 38,
+      "fail": 8,
+      "n/a": 0,
+      "skipped": 0,
+      "applicable": 46,
+      "pass_rate": 0.8260869565217391
+    },
+    {
+      "framework": "langgraph",
+      "framework_version": "1.2.24",
+      "pass": 38,
+      "fail": 8,
+      "n/a": 0,
+      "skipped": 0,
+      "applicable": 46,
+      "pass_rate": 0.8260869565217391
+    },
+    {
+      "framework": "dspy",
+      "framework_version": "3.5.0",
+      "pass": 31,
+      "fail": 11,
+      "n/a": 4,
+      "skipped": 0,
+      "applicable": 42,
+      "pass_rate": 0.7380952380952381
+    },
+    {
+      "framework": "agentscope",
+      "framework_version": "2.0.12",
+      "pass": 30,
+      "fail": 12,
+      "n/a": 4,
+      "skipped": 0,
+      "applicable": 42,
+      "pass_rate": 0.7142857142857143
+    },
+    {
+      "framework": "pydantic-ai",
+      "framework_version": "2.77.0",
+      "pass": 30,
+      "fail": 14,
+      "n/a": 2,
+      "skipped": 0,
+      "applicable": 44,
+      "pass_rate": 0.6818181818181818
+    },
+    {
+      "framework": "openai-agents",
+      "framework_version": "0.26.1",
+      "pass": 28,
+      "fail": 14,
+      "n/a": 4,
+      "skipped": 0,
+      "applicable": 42,
+      "pass_rate": 0.6666666666666666
+    },
+    {
+      "framework": "crewai",
+      "framework_version": "1.15.47",
+      "pass": 24,
+      "fail": 18,
+      "n/a": 4,
+      "skipped": 0,
+      "applicable": 42,
+      "pass_rate": 0.5714285714285714
+    },
+    {
+      "framework": "smolagents",
+      "framework_version": "1.26.0",
+      "pass": 19,
+      "fail": 23,
+      "n/a": 4,
+      "skipped": 0,
+      "applicable": 42,
+      "pass_rate": 0.4523809523809524
+    }
+  ]
+}

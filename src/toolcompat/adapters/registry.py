@@ -74,7 +74,7 @@ def load_adapter(name: str) -> FrameworkAdapter:
         module = importlib.import_module(module_name)
     except ImportError as exc:
         raise FrameworkUnavailableError(
-            f"{key} is not installed. Install it with: pip install 'toolcompat[{_extra(key)}]'"
+            f"{key} is not installed. From a checkout, install it with: pip install -e '.[{_extra(key)}]'"
         ) from exc
     return module.adapter()
 
