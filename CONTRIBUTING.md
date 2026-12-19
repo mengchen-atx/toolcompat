@@ -68,9 +68,11 @@ Normalized OpenAI output is always:
 ```bash
 python scripts/render_results.py results README.md
 python scripts/render_site.py results FINDINGS.md _site README.md
+python scripts/freeze_results.py --write
+python scripts/freeze_results.py --check
 ```
 
-The renderer recomputes pass/fail/`n/a`/skipped from case statuses. Do not type numbers into the README by hand. The site generator reads the same JSON and stops if the README table disagrees with those files. GitHub Pages publishes `_site` from `main` after Pages is enabled with the GitHub Actions source.
+The renderer recomputes pass/fail/`n/a`/skipped from case statuses. Do not type numbers into the README by hand. The site generator reads the same JSON and stops if the README table disagrees with those files. After regenerating `results/*.json`, rewrite the frozen snapshot with `python scripts/freeze_results.py --write`. `--check` fails if the live JSON, `results/frozen/`, the manifest hash, or the README table drift. GitHub Pages publishes `_site` from `main` after Pages is enabled with the GitHub Actions source. Pages is not enabled on the repository yet.
 
 ## Tests
 

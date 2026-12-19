@@ -29,6 +29,8 @@ jobs:
         run: toolcompat run --framework reference --out results/ci
       - name: Leaderboard site
         run: python scripts/render_site.py results FINDINGS.md _site README.md
+      - name: Frozen snapshot
+        run: python scripts/freeze_results.py --check
       - uses: actions/upload-artifact@v4
         with:
           name: toolcompat-reference-py${{ matrix.python }}
