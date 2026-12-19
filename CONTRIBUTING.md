@@ -67,9 +67,10 @@ Normalized OpenAI output is always:
 
 ```bash
 python scripts/render_results.py results README.md
+python scripts/render_site.py results FINDINGS.md _site README.md
 ```
 
-The renderer recomputes pass/fail/`n/a`/skipped from case statuses. Do not type numbers into the README by hand.
+The renderer recomputes pass/fail/`n/a`/skipped from case statuses. Do not type numbers into the README by hand. The site generator reads the same JSON and stops if the README table disagrees with those files. GitHub Pages publishes `_site` from `main` after Pages is enabled with the GitHub Actions source.
 
 ## Tests
 

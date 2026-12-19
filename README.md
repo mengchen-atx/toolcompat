@@ -2,94 +2,21 @@
 
 [![CI](https://github.com/mengchen-atx/toolcompat/actions/workflows/ci.yml/badge.svg)](https://github.com/mengchen-atx/toolcompat/actions/workflows/ci.yml)
 
-ToolCompat scores **agent frameworks**, not models, on two things that decide whether a tool call can succeed:
+ToolCompat is a deterministic benchmark that scores agent frameworks on tool-schema correctness and tool-loop reliability, with no model calls and no API key.
 
-1. **Schema correctness** — does the framework turn a Python function into the tool schema it claims to send?
-2. **Tool-loop reliability** — when a scripted model misbehaves, does the framework return an actionable error, or does it crash, swallow the error, or call the function anyway?
+![ToolCompat leaderboard](docs/leaderboard.png)
 
-The run is deterministic. There is no model call, no API key, and no token cost. The same functions go through each framework's public conversion and tool-execution APIs, and the diffs are the benchmark.
-
-## Why
-
-[Berkeley Function Calling Leaderboard (BFCL)](https://gorilla.cs.berkeley.edu/leaderboard.html) measures whether a **model** can pick a tool and fill its arguments. That number assumes the framework in front of the model emitted a faithful schema and will survive a bad tool call. In practice the framework decides:
-
-- whether `limit: int = 10` is optional, required, or silently dropped
-- whether `*args` / `**kwargs` exist in the schema at all
-- whether a field literally named `required` collides with the JSON Schema keyword
-- whether OpenAI strict mode (`additionalProperties: false`, every property required, no `default`) accepts the schema
-- whether an unknown tool name, invented argument, or malformed JSON argument is handed back to the model or aborts the run
-
-Nobody was publishing that comparison. ToolCompat is a small, pinned, open-source suite so a public leaderboard can.
-
-## Quickstart
-
-The package needs Python 3.10+. Install it with `pip install toolcompat` once it is published. Until then, install from a checkout. The `langchain`, `langgraph`, `pydantic-ai`, `agentscope`, and `fastmcp` extras need Python 3.11+.
+Leaderboard: [https://mengchen-atx.github.io/toolcompat/](https://mengchen-atx.github.io/toolcompat/)
 
 ```bash
-uv venv
-uv pip install -e ".[dev]"
-toolcompat run --framework reference --out results/
-
-# one framework extra at a time, matching CI
-uv pip install -e ".[dev,dspy]"
-toolcompat run --framework dspy --out results/
-
-uv pip install -e ".[dev,langchain]"
-toolcompat run --framework langchain --out results/
-
-uv pip install -e ".[dev,openai-agents]"
-toolcompat run --framework openai-agents --out results/
-
-uv pip install -e ".[dev,langgraph]"
-toolcompat run --framework langgraph --out results/
-
-uv pip install -e ".[dev,crewai]"
-toolcompat run --framework crewai --out results/
-
-uv pip install -e ".[dev,smolagents]"
-toolcompat run --framework smolagents --out results/
-
-uv pip install -e ".[dev,pydantic-ai]"
-toolcompat run --framework pydantic-ai --out results/
-
-uv pip install -e ".[dev,agentscope]"
-toolcompat run --framework agentscope --out results/
-
-uv pip install -e ".[dev,fastmcp]"
-toolcompat run --framework fastmcp --out results/
-
-python scripts/render_results.py results README.md
+pip install "git+https://github.com/mengchen-atx/toolcompat.git"
 ```
 
-Lint a function in your own code, using whichever extras are installed:
-
-```bash
-toolcompat check my_package.tools:get_weather
-toolcompat check path/to/tools.py:get_weather
-```
-
-`toolcompat check` exits 0 when every installed converter emits a valid schema that agrees with the reference oracle on property names, required names, and JSON types. It exits 1 on a schema problem and 2 when the target cannot be imported.
-
-`toolcompat run` writes `results/<framework>.json` and prints a summary table. Each case record has `id`, `category`, `status` (`pass`, `fail`, `n/a`, `skipped`), `observed`, `expected`, `error`, and `spec`.
-
-`reference` is the spec oracle shipped in this repo. It is not an agent framework. It shows what a pass looks like. Framework rows are pinned in `pyproject.toml`. LangChain loops run through LangGraph `create_react_agent` with a fake chat model, so they are no longer skipped. `FINDINGS.md` records each real failure with the framework version and a minimal repro. `n/a` is used only when that framework has no such API, and the reason is in the table below the scores.
-
-## Case categories
-
-| Category | What a pass means |
-| --- | --- |
-| `signature` | Non-strict Chat Completions tool schema. Names match, defaults stay optional, `T \| None` is nullable, `Literal` / `Enum` keep member **values**, `TypedDict` honors `Required` / `NotRequired`, nested models and `list[dict]` keep their shape, Google-style `Args` text lands on the property, and a field named `required` stays a property. `*args` / `**kwargs` must be represented, or conversion must fail with an error that names them. |
-| `schema_validity` | The schema the framework emits is valid for the named target: OpenAI strict mode, a Draft 2020-12 schema, an Anthropic `input_schema`, or an MCP `inputSchema`. Missing converters are `n/a`, not failures. |
-| `loop` | A scripted fake model emits an unknown tool, an invented argument, a missing argument, a wrong type, malformed JSON, an oversized tool result, parallel tool calls, or a tool that raises. The framework must show the failure to the model (or deliver the full result) without calling a function that should have been rejected. No loop hook yet → `skipped`. A framework with no model loop → `n/a`. Never `pass`. |
-| `error_feedback` | The text the model would see names the tool and the bad argument and says what to fix. An exception that never becomes a tool result does not pass. |
-
-Signature cases ask for a non-strict schema when the framework has a switch (`function_tool(..., strict_mode=False)`, `convert_to_openai_tool(..., strict=None)`). `strict_*` cases ask for strict mode. DSPy has no switch, so the same schema is scored both ways.
-
-`n/a` means the framework does not implement that surface. `skipped` means the case is specified but the adapter's loop hook is still a TODO. Neither counts as a pass.
+This repository is not published on PyPI. The name `toolcompat` on PyPI currently belongs to an unrelated package, so `pip install toolcompat` does not install this project.
 
 ## Results
 
-Generated by `python scripts/render_results.py results README.md` from the JSON in [`results/`](results/). Regenerate after a real `toolcompat run`. Do not hand-edit the numbers.
+Generated by `python scripts/render_results.py results README.md` from the JSON in [`results/`](results/). The [leaderboard](https://mengchen-atx.github.io/toolcompat/) is generated from the same files by `python scripts/render_site.py results FINDINGS.md _site README.md`. If the README table and the JSON disagree, the site build stops. Do not hand-edit the numbers.
 
 <!-- toolcompat:results:start -->
 | Framework | Version | Python | Pass | Fail | n/a | Skipped | Total |
@@ -239,6 +166,91 @@ Generated by `python scripts/render_results.py results README.md` from the JSON 
 | smolagents | `mcp_flat`, `mcp_nested` | smolagents 1.26.0 loads MCP tools with ToolCollection.from_mcp (an MCP client via mcpadapt). It does not publish a @tool as an MCP Tool.inputSchema. |
 <!-- toolcompat:results:end -->
 
+ToolCompat scores **agent frameworks**, not models, on two things that decide whether a tool call can succeed:
+
+1. **Schema correctness** — does the framework turn a Python function into the tool schema it claims to send?
+2. **Tool-loop reliability** — when a scripted model misbehaves, does the framework return an actionable error, or does it crash, swallow the error, or call the function anyway?
+
+The run is deterministic. There is no model call, no API key, and no token cost. The same functions go through each framework's public conversion and tool-execution APIs, and the diffs are the benchmark.
+
+## Why
+
+[Berkeley Function Calling Leaderboard (BFCL)](https://gorilla.cs.berkeley.edu/leaderboard.html) measures whether a **model** can pick a tool and fill its arguments. That number assumes the framework in front of the model emitted a faithful schema and will survive a bad tool call. In practice the framework decides:
+
+- whether `limit: int = 10` is optional, required, or silently dropped
+- whether `*args` / `**kwargs` exist in the schema at all
+- whether a field literally named `required` collides with the JSON Schema keyword
+- whether OpenAI strict mode (`additionalProperties: false`, every property required, no `default`) accepts the schema
+- whether an unknown tool name, invented argument, or malformed JSON argument is handed back to the model or aborts the run
+
+Nobody was publishing that comparison. ToolCompat is a small, pinned, open-source suite so a public leaderboard can.
+
+## Quickstart
+
+The package needs Python 3.10+. Install from GitHub with the command at the top of this README, or from a checkout. This project is not published on PyPI. The `langchain`, `langgraph`, `pydantic-ai`, `agentscope`, and `fastmcp` extras need Python 3.11+.
+
+```bash
+uv venv
+uv pip install -e ".[dev]"
+toolcompat run --framework reference --out results/
+
+# one framework extra at a time, matching CI
+uv pip install -e ".[dev,dspy]"
+toolcompat run --framework dspy --out results/
+
+uv pip install -e ".[dev,langchain]"
+toolcompat run --framework langchain --out results/
+
+uv pip install -e ".[dev,openai-agents]"
+toolcompat run --framework openai-agents --out results/
+
+uv pip install -e ".[dev,langgraph]"
+toolcompat run --framework langgraph --out results/
+
+uv pip install -e ".[dev,crewai]"
+toolcompat run --framework crewai --out results/
+
+uv pip install -e ".[dev,smolagents]"
+toolcompat run --framework smolagents --out results/
+
+uv pip install -e ".[dev,pydantic-ai]"
+toolcompat run --framework pydantic-ai --out results/
+
+uv pip install -e ".[dev,agentscope]"
+toolcompat run --framework agentscope --out results/
+
+uv pip install -e ".[dev,fastmcp]"
+toolcompat run --framework fastmcp --out results/
+
+python scripts/render_results.py results README.md
+```
+
+Lint a function in your own code, using whichever extras are installed:
+
+```bash
+toolcompat check my_package.tools:get_weather
+toolcompat check path/to/tools.py:get_weather
+```
+
+`toolcompat check` exits 0 when every installed converter emits a valid schema that agrees with the reference oracle on property names, required names, and JSON types. It exits 1 on a schema problem and 2 when the target cannot be imported.
+
+`toolcompat run` writes `results/<framework>.json` and prints a summary table. Each case record has `id`, `category`, `status` (`pass`, `fail`, `n/a`, `skipped`), `observed`, `expected`, `error`, and `spec`.
+
+`reference` is the spec oracle shipped in this repo. It is not an agent framework. It shows what a pass looks like. Framework rows are pinned in `pyproject.toml`. LangChain loops run through LangGraph `create_react_agent` with a fake chat model, so they are no longer skipped. `FINDINGS.md` records each real failure with the framework version and a minimal repro. `n/a` is used only when that framework has no such API, and the reason is in the table below the scores.
+
+## Case categories
+
+| Category | What a pass means |
+| --- | --- |
+| `signature` | Non-strict Chat Completions tool schema. Names match, defaults stay optional, `T \| None` is nullable, `Literal` / `Enum` keep member **values**, `TypedDict` honors `Required` / `NotRequired`, nested models and `list[dict]` keep their shape, Google-style `Args` text lands on the property, and a field named `required` stays a property. `*args` / `**kwargs` must be represented, or conversion must fail with an error that names them. |
+| `schema_validity` | The schema the framework emits is valid for the named target: OpenAI strict mode, a Draft 2020-12 schema, an Anthropic `input_schema`, or an MCP `inputSchema`. Missing converters are `n/a`, not failures. |
+| `loop` | A scripted fake model emits an unknown tool, an invented argument, a missing argument, a wrong type, malformed JSON, an oversized tool result, parallel tool calls, or a tool that raises. The framework must show the failure to the model (or deliver the full result) without calling a function that should have been rejected. No loop hook yet → `skipped`. A framework with no model loop → `n/a`. Never `pass`. |
+| `error_feedback` | The text the model would see names the tool and the bad argument and says what to fix. An exception that never becomes a tool result does not pass. |
+
+Signature cases ask for a non-strict schema when the framework has a switch (`function_tool(..., strict_mode=False)`, `convert_to_openai_tool(..., strict=None)`). `strict_*` cases ask for strict mode. DSPy has no switch, so the same schema is scored both ways.
+
+`n/a` means the framework does not implement that surface. `skipped` means the case is specified but the adapter's loop hook is still a TODO. Neither counts as a pass.
+
 ## Add a framework
 
 1. Add a module under `src/toolcompat/adapters/` with `adapter() -> FrameworkAdapter`.
@@ -263,7 +275,7 @@ ruff format --check src tests scripts
 pytest
 ```
 
-CI installs each framework extra in its own job, runs `toolcompat run --framework <name>`, and uploads the JSON as an artifact. Harness tests also run on Python 3.10 and 3.12 without those extras.
+CI installs each framework extra in its own job, runs `toolcompat run --framework <name>`, and uploads the JSON as an artifact. Harness tests also run on Python 3.10 and 3.12 without those extras. The Pages workflow rebuilds the leaderboard from the committed JSON on `main`. Publish it by setting **Settings → Pages → Build and deployment → Source** to **GitHub Actions**.
 
 Publishing uses `.github/workflows/release.yml` (PyPI trusted publishing). It runs when a GitHub release is published, or via `workflow_dispatch`. It does not publish on push. The PyPI project needs a `pypi` GitHub environment.
 

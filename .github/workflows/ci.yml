@@ -27,6 +27,8 @@ jobs:
         run: pytest
       - name: Reference run
         run: toolcompat run --framework reference --out results/ci
+      - name: Leaderboard site
+        run: python scripts/render_site.py results FINDINGS.md _site README.md
       - uses: actions/upload-artifact@v4
         with:
           name: toolcompat-reference-py${{ matrix.python }}

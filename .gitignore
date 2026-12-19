@@ -72,6 +72,10 @@ instance/
 # Sphinx documentation
 docs/_build/
 
+# Generated GitHub Pages output
+_site/
+
+
 # PyBuilder
 .pybuilder/
 target/
