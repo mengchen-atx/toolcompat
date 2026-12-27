@@ -6,7 +6,7 @@ ToolCompat is a deterministic benchmark that scores agent frameworks on tool-sch
 
 ![ToolCompat leaderboard](docs/leaderboard.png)
 
-The leaderboard HTML is generated from the committed JSON by `python scripts/render_site.py results FINDINGS.md _site README.md`. GitHub Pages is not enabled on this repository yet, so [https://mengchen-atx.github.io/toolcompat/](https://mengchen-atx.github.io/toolcompat/) currently returns 404.
+The leaderboard HTML is generated from the committed JSON by `python scripts/render_site.py results FINDINGS.md _site README.md`. GitHub Pages is enabled on this repository, and the live leaderboard is at [https://mengchen-atx.github.io/toolcompat/](https://mengchen-atx.github.io/toolcompat/).
 
 ```bash
 pip install "git+https://github.com/mengchen-atx/toolcompat.git"
@@ -300,7 +300,7 @@ pytest
 python scripts/freeze_results.py --check
 ```
 
-CI installs each framework extra in its own job, runs `toolcompat run --framework <name>`, and uploads the JSON as an artifact. Harness tests also run on Python 3.10 and 3.12 without those extras. The harness job also checks the frozen snapshot and rebuilds the leaderboard from the committed JSON. The Pages workflow rebuilds the leaderboard from `main`. Publish it by setting **Settings → Pages → Build and deployment → Source** to **GitHub Actions**. Pages is not enabled yet.
+CI installs each framework extra in its own job, runs `toolcompat run --framework <name>`, and uploads the JSON as an artifact. Harness tests also run on Python 3.10 and 3.12 without those extras. The harness job also checks the frozen snapshot and rebuilds the leaderboard from the committed JSON. The Pages workflow rebuilds the leaderboard from `main`. GitHub Pages is enabled with **Settings → Pages → Build and deployment → Source** set to **GitHub Actions**. The live leaderboard is at [https://mengchen-atx.github.io/toolcompat/](https://mengchen-atx.github.io/toolcompat/).
 
 Publishing uses `.github/workflows/release.yml` (PyPI trusted publishing). It runs when a GitHub release is published, or via `workflow_dispatch`. It does not publish on push. The PyPI project needs a `pypi` GitHub environment. This launch does not publish to PyPI: the name `toolcompat` there belongs to an unrelated package.
 
