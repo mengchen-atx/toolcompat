@@ -103,7 +103,7 @@ python scripts/freeze_results.py --check
 
 The frozen snapshot records Python 3.12.15, 46 cases, each framework version, and the SHA-256 of `results/*.json`. The check fails if those files, the frozen copies, or the README table drift.
 
-GitHub Pages is not enabled on the repository, so `https://mengchen-atx.github.io/toolcompat/` currently returns 404. The leaderboard HTML is still generated locally by `scripts/render_site.py`.
+GitHub Pages is enabled on the repository, and the live leaderboard is at `https://mengchen-atx.github.io/toolcompat/`. The leaderboard HTML can also be generated locally by `scripts/render_site.py`.
 
 ## Check your own tools
 

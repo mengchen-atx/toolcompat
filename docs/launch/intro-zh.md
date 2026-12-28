@@ -103,7 +103,7 @@ python scripts/freeze_results.py --check
 
 冻结快照记录了 Python 3.12.15、46 个用例、各框架版本，以及 `results/*.json` 的 SHA-256。如果这些文件、冻结副本或 README 表格发生漂移，检查会失败。
 
-仓库目前没有启用 GitHub Pages，因此 `https://mengchen-atx.github.io/toolcompat/` 现在返回 404。排行榜 HTML 仍可由 `scripts/render_site.py` 在本地生成。
+仓库已启用 GitHub Pages，在线排行榜位于 `https://mengchen-atx.github.io/toolcompat/`。排行榜 HTML 也可由 `scripts/render_site.py` 在本地生成。
 
 ## 检查你自己的工具
 

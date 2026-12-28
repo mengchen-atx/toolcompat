@@ -72,7 +72,7 @@ python scripts/freeze_results.py --write
 python scripts/freeze_results.py --check
 ```
 
-The renderer recomputes pass/fail/`n/a`/skipped from case statuses. Do not type numbers into the README by hand. The site generator reads the same JSON and stops if the README table disagrees with those files. After regenerating `results/*.json`, rewrite the frozen snapshot with `python scripts/freeze_results.py --write`. `--check` fails if the live JSON, `results/frozen/`, the manifest hash, or the README table drift. GitHub Pages publishes `_site` from `main` after Pages is enabled with the GitHub Actions source. Pages is not enabled on the repository yet.
+The renderer recomputes pass/fail/`n/a`/skipped from case statuses. Do not type numbers into the README by hand. The site generator reads the same JSON and stops if the README table disagrees with those files. After regenerating `results/*.json`, rewrite the frozen snapshot with `python scripts/freeze_results.py --write`. `--check` fails if the live JSON, `results/frozen/`, the manifest hash, or the README table drift. GitHub Pages publishes `_site` from `main` with the GitHub Actions source. Pages is enabled on the repository. The live leaderboard is at https://mengchen-atx.github.io/toolcompat/.
 
 A latest-stable rerun belongs in `results/latest/`, not in `results/*.json` or `results/frozen/`. After adding those JSON files, regenerate the comparison with `python scripts/compare_latest.py --write` and keep `python scripts/freeze_results.py --check` passing.
 
