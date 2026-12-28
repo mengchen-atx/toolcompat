@@ -29,7 +29,7 @@ pip install "git+https://github.com/mengchen-atx/toolcompat.git"
 toolcompat check my_package.tools:get_weather
 ```
 
-The PyPI name `toolcompat` is an unrelated package. GitHub Pages is not enabled yet, so the project README table and `results/*.json` are the published scores.
+The PyPI name `toolcompat` is an unrelated package. GitHub Pages is enabled, and the live leaderboard is at https://mengchen-atx.github.io/toolcompat/. The published scores still come from the committed `results/*.json` and the README table generated from those files.
 
 Write-up: docs/launch/intro-en.md
 Findings: FINDINGS.md
